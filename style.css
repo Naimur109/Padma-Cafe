@@ -100,7 +100,7 @@ a {
 }
 
 /* =========================================================
-   HEADER / NAVBAR & 93067.jpg 2-COLUMN ACTION LAYOUT
+   HEADER / NAVBAR & 2-COLUMN ACTION LAYOUT
    ========================================================= */
 .navbar {
   position: sticky;
@@ -117,7 +117,7 @@ a {
   padding: 12px 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .header-top-row {
@@ -164,64 +164,8 @@ a {
   text-transform: uppercase;
 }
 
-.nav-links {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 26px;
-  padding-top: 2px;
-}
-
-.nav-links a {
-  font-size: 0.98rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  padding: 4px 2px;
-  border-bottom: 2px solid transparent;
-  transition: color var(--transition), border-color var(--transition);
-}
-
-.nav-links a:hover {
-  color: var(--gold-bright);
-  border-bottom-color: var(--gold);
-}
-
-/* 2-Column 6-Button Grid (93067.jpg অনুযায়ী) */
-.nav-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 10px;
-  width: 100%;
-}
-
-@media (min-width: 768px) {
-  .nav-actions {
-    max-width: 680px;
-    margin: 0 auto;
-  }
-}
-
-.nav-actions > button,
-.nav-actions > .store-switch-wrap,
-.nav-actions > .customer-store-badge {
-  position: relative;
-  min-height: 44px;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  font-size: 0.9rem;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  white-space: nowrap;
-  overflow: visible;
-}
-
-/* Language Toggle (Top-Right) */
 .lang-btn {
-  min-height: 40px;
+  min-height: 38px;
   padding: 7px 14px;
   border-radius: var(--radius-sm);
   font-size: 0.88rem;
@@ -240,6 +184,39 @@ a {
   background: var(--gold-dim);
 }
 
+/* 2-Column 6-Button Grid */
+.nav-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .nav-actions {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+}
+
+.nav-actions > button,
+.nav-actions > .store-switch-wrap,
+.nav-actions > .customer-store-badge {
+  position: relative;
+  min-height: 42px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  overflow: visible;
+}
+
 /* Store Open/Close Switch (Admin Only) */
 .store-switch-wrap {
   padding: 3px !important;
@@ -253,7 +230,7 @@ a {
 .store-switch-btn {
   height: 100%;
   border-radius: 6px;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 700;
   padding: 4px 6px;
   color: var(--text-muted);
@@ -273,7 +250,7 @@ a {
 .customer-store-badge {
   background: var(--surface-2);
   border: 1px solid var(--border);
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 700;
 }
 
@@ -307,8 +284,8 @@ a {
 }
 
 .header-avatar {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   object-fit: cover;
   border: 1px solid var(--gold);
@@ -333,6 +310,29 @@ a {
   border-radius: 999px;
   font-size: 0.78rem;
   font-weight: 700;
+}
+
+/* Below the 6 Buttons: হোম & মেনু */
+.nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding-top: 2px;
+}
+
+.nav-links a {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 3px 2px;
+  border-bottom: 2px solid transparent;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.nav-links a:hover {
+  color: var(--gold-bright);
+  border-bottom-color: var(--gold);
 }
 
 /* Notification Red Dot (Offline Order & Online Order) */
@@ -466,7 +466,7 @@ a {
    ========================================================= */
 .hero {
   position: relative;
-  min-height: 72vh;
+  min-height: 68vh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -482,8 +482,8 @@ a {
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(11, 9, 7, 0.65) 0%,
-    rgba(11, 9, 7, 0.78) 65%,
+    rgba(11, 9, 7, 0.62) 0%,
+    rgba(11, 9, 7, 0.76) 65%,
     var(--bg) 100%
   );
 }
