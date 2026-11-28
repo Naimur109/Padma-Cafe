@@ -11,6 +11,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_mjf3B4SkF1kOXwhVxy_veA_oTHLPNLU";
 // ONLINE CUSTOMER ORDER RECEIPT ONLY
 const CAFE_CONTACT_PHONE = "+8801304178943";
 const CAFE_LOGO_URL = "https://i.ibb.co/4nW7J6d0/IMG-20261121-WA0000.jpg";
+const NIGHT_CAFE_HERO_URL = "https://i.ibb.co/5gVjYxnd/2-F219-EBE-0-E4-F-4-A8-E-AD8-D-93-F03-EC9-FF7-B.png";
 
 // SONALI BANK BANGLA QR BASE EMVCO STRING (PADMA CAFE, KUSHTIA)
 const BANGLA_QR_BASE_PAYLOAD =
@@ -364,6 +365,15 @@ function setLoading(button, loading, text = "অপেক্ষা করুন.
 function showError(error) {
   console.error(error);
   toast(error?.message || (currentLang === "en" ? "Action could not be completed." : "কাজটি সম্পন্ন করা যায়নি।"));
+}
+
+function enforceNightCafeHeroImage() {
+  const heroEl = document.querySelector(".hero");
+  if (!heroEl) return;
+  heroEl.style.backgroundImage = `url("${NIGHT_CAFE_HERO_URL}")`;
+  heroEl.style.backgroundPosition = "center";
+  heroEl.style.backgroundSize = "cover";
+  heroEl.style.backgroundRepeat = "no-repeat";
 }
 
 // ------------------------------------------------------
@@ -760,6 +770,7 @@ function applyLanguageUI() {
     }
   }
 
+  enforceNightCafeHeroImage();
   updateConnectionStatus();
   applyStoreStatusUI();
   renderCategories();
@@ -917,23 +928,34 @@ async function renderBanglaQrCode(amount) {
 }
 
 // ------------------------------------------------------
-// STORE ONLINE / OFFLINE STATUS SYNC
+// STORE ONLINE / OFFLINE STATUS SYNC (STRICT ADMIN-ONLY SWITCH)
 // ------------------------------------------------------
 
 function applyStoreStatusUI() {
   const isAdmin = Boolean(user && profile && profile.role === "admin");
 
-  $("adminStoreSwitchWrap")?.classList.toggle("hidden", !isAdmin);
-  $("customerStoreBadge")?.classList.toggle("hidden", isAdmin);
+  document.body.classList.toggle("role-admin", isAdmin);
+
+  const switchWrap = $("adminStoreSwitchWrap");
+  const customerBadge = $("customerStoreBadge");
+
+  if (switchWrap) {
+    switchWrap.classList.toggle("hidden", !isAdmin);
+    switchWrap.style.display = isAdmin ? "grid" : "none";
+  }
+
+  if (customerBadge) {
+    customerBadge.classList.toggle("hidden", isAdmin);
+    customerBadge.style.display = isAdmin ? "none" : "inline-flex";
+  }
 
   $("storeOnlineBtn")?.classList.toggle("active", storeOnline);
   $("storeOfflineBtn")?.classList.toggle("active", !storeOnline);
 
-  const badge = $("customerStoreBadge");
   const badgeText = $("customerStoreBadgeText");
-  if (badge && badgeText) {
-    badge.classList.toggle("online", storeOnline);
-    badge.classList.toggle("offline", !storeOnline);
+  if (customerBadge && badgeText) {
+    customerBadge.classList.toggle("online", storeOnline);
+    customerBadge.classList.toggle("offline", !storeOnline);
     badgeText.textContent = storeOnline ? t("store_online") : t("store_offline");
   }
 }
@@ -1040,6 +1062,7 @@ function updateHeaderAuthButtons() {
   const cartBtn = $("cartBtn");
 
   if (!user || !profile) {
+    document.body.classList.remove("role-admin");
     accLabel.textContent = t("login_register");
     accAvatar.classList.add("hidden");
     accAvatar.src = "";
@@ -1056,6 +1079,7 @@ function updateHeaderAuthButtons() {
   }
 
   const isAdmin = profile.role === "admin";
+  document.body.classList.toggle("role-admin", isAdmin);
 
   accLabel.textContent = profile.full_name || user.email || t("login_register");
   if (profile.avatar_url) {
@@ -4762,6 +4786,7 @@ window.addEventListener("scroll", () => {
     $("footerYear").textContent = new Date().getFullYear();
   }
 
+  enforceNightCafeHeroImage();
   initializePhoneInput();
   await fetchLiveMenuItems();
   subscribeMenuItemsRealtime();
