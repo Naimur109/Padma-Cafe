@@ -1522,7 +1522,7 @@ function renderCart() {
 
   $("cartLines").innerHTML = rows.length
     ? rows.map(item => `
-        <div class="cart-line">
+        <div class="cart-line ${item.item_status === "unavailable" ? "item-unavailable" : ""}">
           <div class="cart-line-info">
             <strong>${escapeHTML(itemNameText(item))}</strong>
             <small>${money(item.unitPrice)} × ${numberFmt(item.qty)}</small>
