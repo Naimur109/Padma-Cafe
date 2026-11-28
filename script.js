@@ -3252,15 +3252,32 @@ async function adminStatus(orderId, status) {
 
 async function markUnavailable(itemId) {
   if (!ensureAdmin()) return;
+  try {
+    const { error } = await db.rpc("admin_mark_item_unavailable", {
+      p_item_id: itemId
+    });
+    if (error) throw error;
 
-  const { error } = await db.rpc("admin_mark_item_unavailable", {
-    p_item_id: itemId
-  });
+    toast("আইটেম স্টকে নেই মার্ক করা হয়েছে! আরও আইটেম থাকলে মার্ক করে 'কাস্টমারের অনুমতির জন্য পাঠান' চাপুন।");
+    await renderDashboard();
+  } catch (err) {
+    showError(err);
+  }
+}
 
-  if (error) throw error;
+async function sendOrderForApproval(orderId) {
+  if (!ensureAdmin()) return;
+  try {
+    const { error } = await db.rpc("admin_send_order_for_approval", {
+      p_order_id: orderId
+    });
+    if (error) throw error;
 
-  toast("কাস্টমারের অনুমতির জন্য পরিবর্তন পাঠানো হয়েছে।");
-  await renderDashboard();
+    toast("পরিবর্তিত তালিকা কাস্টমারের অনুমতির জন্য পাঠানো হয়েছে।");
+    await renderDashboard();
+  } catch (err) {
+    showError(err);
+  }
 }
 
 // ------------------------------------------------------
