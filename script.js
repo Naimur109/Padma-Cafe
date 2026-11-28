@@ -2606,7 +2606,7 @@ async function renderCustomer() {
         </p>
 
         ${items.map(item => `
-          <div class="cart-line ${item.item_status === "unavailable" ? "item-unavailable" : ""}">
+          <div class="cart-line ${(item.status === "unavailable" || item.item_status === "unavailable") ? "item-unavailable" : ""}" style="${(item.status === "unavailable" || item.item_status === "unavailable") ? "color:#ff5c5c;text-decoration:line-through;opacity:0.85;" : ""}">
             <div class="cart-line-info">
               <strong>${escapeHTML(item.item_name)}</strong>
               <small>
