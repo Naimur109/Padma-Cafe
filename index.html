@@ -37,7 +37,7 @@
 
 <body>
   <!-- ====================================================
-       HEADER / NAVIGATION BAR (93067.jpg LAYOUT)
+       HEADER / NAVIGATION BAR (TOP DASHBOARD — NO HOME/MENU LINKS HERE)
        ==================================================== -->
   <header class="navbar">
     <div class="nav-inner">
@@ -124,12 +124,6 @@
           <span class="cart-count" id="cartCount">০</span>
         </button>
       </div>
-
-      <!-- Below the 6 Buttons: হোম & মেনু -->
-      <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="#home" data-i18n="nav_home">হোম</a>
-        <a href="#menuSection" data-i18n="nav_menu">মেনু</a>
-      </nav>
     </div>
   </header>
 
@@ -186,14 +180,20 @@
   </main>
 
   <!-- ====================================================
-       FOOTER
+       BOTTOM DASHBOARD / FOOTER (হোম ও মেনু লিংক নিচের ড্যাশবোর্ডে)
        ==================================================== -->
-  <footer class="footer">
+  <footer class="footer" id="bottomDashboard">
     <div class="footer-inner">
       <div class="footer-brand">
         <h3>PADMA CAFE</h3>
         <p data-i18n="footer_tagline">বাংলার স্বাদ, হৃদয়ের কাছে</p>
       </div>
+
+      <nav class="bottom-dashboard-links" aria-label="Bottom Dashboard Navigation">
+        <a href="#home" data-i18n="nav_home">হোম</a>
+        <a href="#menuSection" data-i18n="nav_menu">মেনু</a>
+      </nav>
+
       <p class="footer-copy">
         &copy; <span id="footerYear">2026</span> PADMA CAFE. All rights reserved.
       </p>
