@@ -453,31 +453,11 @@ body.role-admin .store-switch-wrap {
 }
 
 /* Connection Status Pill */
-.connection-status {
-  position: fixed;
-  bottom: 16px;
-  left: 16px;
-  z-index: 80;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  backdrop-filter: blur(8px);
-  border: 1px solid var(--border);
-}
-
-.connection-status.online {
-  background: rgba(40, 167, 105, 0.16);
-  color: #6ee7a8;
-  border-color: rgba(40, 167, 105, 0.35);
-}
-
+.connection-status,
+.connection-status.online,
 .connection-status.offline {
-  background: rgba(217, 72, 72, 0.22);
-  color: #ff9c9c;
-  border-color: rgba(217, 72, 72, 0.5);
+  display: none !important;
 }
-
 /* =========================================================
    HERO SECTION (আসল সন্ধ্যাবেলার/রাতের ক্যাফের ছবি)
    ========================================================= */
