@@ -42,12 +42,12 @@ const I18N = {
     login_register: "লগইন / রেজিস্টার",
     order_list: "অর্ডার তালিকা",
     hero_title: "স্বাদের প্রতিটি মুহূর্তে<br><em>বাংলার ঐতিহ্য</em>",
-    hero_subtitle: "ঘরোয়া স্বাদ, ভালোবাসা আর যত্নে তৈরি প্রতিটি খাবার।",
+    hero_subtitle: "ঘরোয়া স্বাদ, ভালোবাসা আর যত্নে তৈরি প্রতিটি খাবার।",
     view_menu: "মেনু দেখুন",
     menu_heading: "আমাদের <em>মেনু</em>",
     menu_sub: "আপনার পছন্দের খাবার বেছে নিন",
-    search_menu: "খাবারের নাম বা ক্যাটাগরি দিয়ে খুঁজুন...",
-    footer_tagline: "বাংলার স্বাদ, হৃদয়ের কাছে",
+    search_menu: "খাবারের নাম বা ক্যাটাগরি দিয়ে খুঁজুন...",
+    footer_tagline: "বাংলার স্বাদ, হৃদয়ের কাছে",
     profile_settings: "প্রোফাইল সেটিংস",
     choose_photo: "ছবি নির্বাচন করুন",
     or_image_url: "অথবা নিচে সরাসরি ইমেজের লিংক দিন:",
@@ -73,24 +73,24 @@ const I18N = {
     email_gmail: "ইমেইল / Gmail",
     country_code_hint: "দেশের পতাকা ও কান্ট্রি কোড নির্বাচন করুন।",
     your_address: "আপনার ঠিকানা",
-    password: "পাসওয়ার্ড",
-    confirm_password: "পাসওয়ার্ড নিশ্চিত করুন",
-    forgot_password: "পাসওয়ার্ড ভুলে গেছেন?",
+    password: "পাসওয়ার্ড",
+    confirm_password: "পাসওয়ার্ড নিশ্চিত করুন",
+    forgot_password: "পাসওয়ার্ড ভুলে গেছেন?",
     login_btn: "লগইন করুন",
     register_btn: "রেজিস্টার করুন",
     login_title: "লগইন করুন",
     register_title: "নতুন অ্যাকাউন্ট রেজিস্টার",
     have_account: "আগে অ্যাকাউন্ট আছে?",
     need_account: "নতুন অ্যাকাউন্ট খুলতে চান?",
-    login_hint: "আপনার জিমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন। অ্যাডমিন নির্ধারিত জিমেইল হলে স্বয়ংক্রিয়ভাবে অ্যাডমিন প্যানেল খুলবে।",
-    register_hint: "রেজিস্ট্রেশনের পর ইমেইলে পাঠানো ৬ সংখ্যার কোড দিয়ে ভেরিফাই করুন।",
+    login_hint: "আপনার জিমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন। অ্যাডমিন নির্ধারিত জিমেইল হলে স্বয়ংক্রিয়ভাবে অ্যাডমিন প্যানেল খুলবে।",
+    register_hint: "রেজিস্ট্রেশনের পর ইমেইলে পাঠানো ৬ সংখ্যার কোড দিয়ে ভেরিফাই করুন।",
     refresh: "রিফ্রেশ",
     print_receipt: "রসিদ প্রিন্ট করুন",
     print_kitchen_copy: "কিচেন কপি প্রিন্ট",
     print_customer_copy: "কাস্টমার কপি প্রিন্ট",
     sales_report: "বিক্রির রিপোর্ট",
     print_report: "রিপোর্ট প্রিন্ট করুন",
-    add_to_list: "তালিকায় যোগ",
+    add_to_list: "তালিকায় যোগ",
     all_foods: "সব খাবার",
     today_online_sale: "আজকের অনলাইন বিক্রি",
     today_offline_sale: "আজকের অফলাইন বিক্রি",
@@ -364,7 +364,7 @@ function setLoading(button, loading, text = "অপেক্ষা করুন.
 
 function showError(error) {
   console.error(error);
-  toast(error?.message || (currentLang === "en" ? "Action could not be completed." : "কাজটি সম্পন্ন করা যায়নি।"));
+  toast(error?.message || (currentLang === "en" ? "Action could not be completed." : "কাজটি সম্পন্ন করা যায়নি।"));
 }
 
 function enforceNightCafeHeroImage() {
@@ -413,13 +413,13 @@ function toggleItemOutOfStock(itemId) {
     saveOutOfStockToStorage();
     delete cart[idStr];
     delete offlineCart[idStr];
-    toast(`${target ? itemNameText(target) : idStr} ${currentLang === "en" ? "marked back in stock." : "আবার স্টকে যুক্ত হয়েছে।"}`);
+    toast(`${target ? itemNameText(target) : idStr} ${currentLang === "en" ? "marked back in stock." : "আবার স্টকে যুক্ত হয়েছে।"}`);
   } else {
     outOfStockIds.add(idStr);
     saveOutOfStockToStorage();
     delete cart[idStr];
     delete offlineCart[idStr];
-    toast(`${target ? itemNameText(target) : idStr} ${currentLang === "en" ? "marked Out of Stock!" : "আউট অফ স্টক (স্টকে নেই) মার্ক করা হয়েছে!"}`);
+    toast(`${target ? itemNameText(target) : idStr} ${currentLang === "en" ? "marked Out of Stock!" : "আউট অফ স্টক (স্টকে নেই) মার্ক করা হয়েছে!"}`);
   }
   renderMenu();
   renderCart();
@@ -439,9 +439,9 @@ const DEFAULT_MENU = [
   { id: "hot_coffee", name: "হট কফি", category: "পদ্মা স্পেশাল", price: 50, discount_percent: 0, offer_ends_at: null, image: "https://i.ibb.co/8LXCtYvL/2-CA2-CB11-2-A5-C-4381-BA5-F-75545-BC1-A432.png" },
   { id: "malai_cha", name: "মালাই চা", category: "পদ্মা স্পেশাল", price: 40, discount_percent: 0, offer_ends_at: null, image: "https://i.ibb.co/VcLK5nYV/file-00000000e9a88208aa7be40259922c1c.png" },
   { id: "dudh_cha", name: "দুধ চা", category: "পদ্মা স্পেশাল", price: 30, discount_percent: 0, offer_ends_at: null, image: "https://i.ibb.co/bRNDZZ3K/file-000000005ccc820889393bb309440d71.png" },
-  { id: "pora_roti_10", name: "পোড়া রুটি", category: "পদ্মা স্পেশাল", price: 10, discount_percent: 0, offer_ends_at: null, image: "https://i.ibb.co/Df9P5mS3/file-000000000830820897010f7871918eb4.png" },
-  { id: "pora_roti_15", name: "পোড়া রুটি", category: "পদ্মা স্পেশাল", price: 15, discount_percent: 0, offer_ends_at: null, image: "https://i.ibb.co/99X1SkxX/file-000000008dbc8208b998a942475980d9.png" },
-  { id: "malai_cha_roti", name: "মালাই চা + পোড়া রুটি", category: "পদ্মা স্পেশাল", price: 50, discount_percent: 0, offer_ends_at: null, image: "https://i.ibb.co/5gVjYxnd/2-F219-EBE-0-E4-F-4-A8-E-AD8-D-93-F03-EC9-FF7-B.png" },
+  { id: "pora_roti_10", name: "পোড়া রুটি", category: "পদ্মা স্পেশাল", price: 10, discount_percent: 0, offer_ends_at: null, image: "https://i.ibb.co/Df9P5mS3/file-000000000830820897010f7871918eb4.png" },
+  { id: "pora_roti_15", name: "পোড়া রুটি", category: "পদ্মা স্পেশাল", price: 15, discount_percent: 0, offer_ends_at: null, image: "https://i.ibb.co/99X1SkxX/file-000000008dbc8208b998a942475980d9.png" },
+  { id: "malai_cha_roti", name: "মালাই চা + পোড়া রুটি", category: "পদ্মা স্পেশাল", price: 50, discount_percent: 0, offer_ends_at: null, image: "https://i.ibb.co/5gVjYxnd/2-F219-EBE-0-E4-F-4-A8-E-AD8-D-93-F03-EC9-FF7-B.png" },
   { id: "chotpoti", name: "চটপটি", category: "পদ্মা স্পেশাল", price: 40, discount_percent: 0, offer_ends_at: null, image: "https://i.ibb.co/q3XbrDhz/file-0000000004648211b58070faa54dd03d.png" },
   { id: "chotpoti_egg", name: "চটপটি (ডিম)", category: "পদ্মা স্পেশাল", price: 60, discount_percent: 0, offer_ends_at: null, image: "https://i.ibb.co/V01TCgLQ/file-000000003354820899f2e4c773b57782.png" },
   { id: "fuchka", name: "ফুচকা", category: "পদ্মা স্পেশাল", price: 50, discount_percent: 0, offer_ends_at: null, image: "https://i.ibb.co/5h7kHJ6n/file-0000000017748208bf7b9981383311f1.png" },
@@ -463,7 +463,7 @@ const DEFAULT_MENU = [
   { id: "water", name: "পানি", category: "সফট ড্রিঙ্কস", price: 20, discount_percent: 0, offer_ends_at: null, image: "https://i.ibb.co/1hGL88J/78-BAED40-1575-4-DC9-AC0-A-0-DE09893-FC46.png" },
   { id: "mojo", name: "মজো", category: "সফট ড্রিঙ্কস", price: 20, discount_percent: 0, offer_ends_at: null, image: "https://i.ibb.co/tPcx817T/D763-AE66-BB05-4-D47-87-C0-BB6-AC2-C1-E0-AA.png" },
   { id: "combo_hash_khichuri_regular", name: "হাঁস+খিচুড়ি (রেগুলার)", category: "কম্বো প্যাকেজ", price: 230, discount_percent: 0, offer_ends_at: null, image: "https://i.ibb.co/zhwSK12Z/7543-F983-42-F6-4-A40-AC24-7905-E953-E10-B.png" },
-  { id: "combo_hash_khichuri_special", name: "হাঁস+খিচুড়ি (স্পেশাল)", category: "কম্বো প্যাকেজ", price: 270, discount_percent: 0, offer_ends_at: null, image: "https://i.ibb.co/prf7qKPk/34-C78-C43-2008-4279-BD93-FAD7-C5300544.png" }
+  { id: "combo_hash_khichuri_special", name: "হাঁস+খিচুড়ি (স্পেশাল)", category: "কম্বো প্যাকেজ", price: 270, discount_percent: 0, offer_ends_at: null, image: "https://i.ibb.co/prf7qKPk/34-C78-C43-2008-4279-BD93-FAD7-C5300544.png" }
 ];
 
 let MENU = DEFAULT_MENU.map(item => ({ ...item }));
@@ -1036,7 +1036,7 @@ async function setStoreOnlineStatus(nextOnline) {
       applyStoreStatusUI();
     }
 
-    toast(storeOnline ? "স্টোর অনলাইন করা হয়েছে।" : "স্টোর অফলাইন করা হয়েছে।");
+    toast(storeOnline ? "স্টোর অনলাইন করা হয়েছে।" : "স্টোর অফলাইন করা হয়েছে।");
   } catch (err) {
     storeOnline = previousState;
     localStorage.setItem("padma_store_online", String(storeOnline));
@@ -1194,7 +1194,7 @@ $("profileSlideForm")?.addEventListener("submit", async event => {
     profile.avatar_url = finalAvatar;
     updateHeaderAuthButtons();
     closeProfileSlide();
-    toast("প্রোফাইল সেভ হয়েছে।");
+    toast("প্রোফাইল সেভ হয়েছে।");
   } catch (err) {
     showError(err);
   } finally {
@@ -1212,7 +1212,7 @@ $("slideLogoutBtn")?.addEventListener("click", async () => {
   closeProfileSlide();
   hide("dashboardModal");
   updateHeaderAuthButtons();
-  toast("লগআউট সম্পন্ন হয়েছে।");
+  toast("লগআউট সম্পন্ন হয়েছে।");
 });
 
 // ------------------------------------------------------
@@ -1258,7 +1258,7 @@ function menuCardHTML(item) {
             <input type="number" min="0" step="1" id="edit-price-${escapeHTML(item.id)}" value="${escapeHTML(basePrice)}">
           </label>
           <label>
-            <span>${currentLang === "en" ? "Off (%)" : "ছাড় (%)"}</span>
+            <span>${currentLang === "en" ? "Off (%)" : "ছাড় (%)"}</span>
             <input type="number" min="0" max="95" step="1" id="edit-disc-${escapeHTML(item.id)}" value="${escapeHTML(Number(item.discount_percent || 0))}">
           </label>
           <label>
@@ -1365,7 +1365,7 @@ function renderMenu() {
 
   container.innerHTML = items.length
     ? items.map(menuCardHTML).join("")
-    : `<p class="empty-state">${currentLang === "en" ? "No food items found." : "কোনো খাবার পাওয়া যায়নি।"}</p>`;
+    : `<p class="empty-state">${currentLang === "en" ? "No food items found." : "কোনো খাবার পাওয়া যায়নি।"}</p>`;
 }
 
 $("menuCategories")?.addEventListener("click", event => {
@@ -1444,7 +1444,7 @@ $("menuGrid")?.addEventListener("click", async event => {
         renderOfflineCart();
       }
       renderCart();
-      toast(currentLang === "en" ? "Menu price & offer updated!" : "খাবারের দাম ও অফার আপডেট হয়েছে!");
+      toast(currentLang === "en" ? "Menu price & offer updated!" : "খাবারের দাম ও অফার আপডেট হয়েছে!");
     } catch (err) {
       showError(err);
     } finally {
@@ -1475,7 +1475,7 @@ function addCart(id) {
   cart[id] = (cart[id] || 0) + 1;
 
   renderCart();
-  toast(`${itemNameText(item)} ${currentLang === "en" ? "added to order list" : "অর্ডার তালিকায় যোগ হয়েছে"}`);
+  toast(`${itemNameText(item)} ${currentLang === "en" ? "added to order list" : "অর্ডার তালিকায় যোগ হয়েছে"}`);
 }
 
 function changeQty(id, difference) {
@@ -1522,7 +1522,7 @@ function renderCart() {
 
   $("cartLines").innerHTML = rows.length
     ? rows.map(item => `
-        <div class="cart-line ${item.item_status === "unavailable" ? "item-unavailable" : ""}">
+        <div class="cart-line">
           <div class="cart-line-info">
             <strong>${escapeHTML(itemNameText(item))}</strong>
             <small>${money(item.unitPrice)} × ${numberFmt(item.qty)}</small>
@@ -1577,7 +1577,7 @@ document.querySelectorAll("[data-toggle-password]").forEach(button => {
 
     button.setAttribute(
       "aria-label",
-      isPassword ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন"
+      isPassword ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন"
     );
   });
 });
@@ -1674,11 +1674,11 @@ $("authForm").onsubmit = async event => {
       }
 
       if (password.length < 6) {
-        throw new Error("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+        throw new Error("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
       }
 
       if (password !== confirmPassword) {
-        throw new Error("দুইটি পাসওয়ার্ড মিলছে না।");
+        throw new Error("দুইটি পাসওয়ার্ড মিলছে না।");
       }
 
       if (!phoneInput) {
@@ -1716,10 +1716,10 @@ $("authForm").onsubmit = async event => {
         user = data.user;
         await loadProfile();
         subscribeLive();
-        toast("রেজিস্ট্রেশন সফল হয়েছে।");
+        toast("রেজিস্ট্রেশন সফল হয়েছে।");
       } else {
         openOtpModal(email);
-        toast("আপনার ইমেইলে ৬ সংখ্যার কোড পাঠানো হয়েছে।");
+        toast("আপনার ইমেইলে ৬ সংখ্যার কোড পাঠানো হয়েছে।");
       }
     } else {
       const { data, error } = await db.auth.signInWithPassword({
@@ -1731,7 +1731,7 @@ $("authForm").onsubmit = async event => {
         if (error.message?.toLowerCase().includes("email not confirmed")) {
           hide("authModal");
           openOtpModal(email);
-          toast("প্রথমে ইমেইলের ৬ সংখ্যার কোড দিয়ে ভেরিফাই করুন।");
+          toast("প্রথমে ইমেইলের ৬ সংখ্যার কোড দিয়ে ভেরিফাই করুন।");
           return;
         }
         throw error;
@@ -1745,7 +1745,7 @@ $("authForm").onsubmit = async event => {
       toast(
         profile?.role === "admin"
           ? "অ্যাডমিন প্যানেলে স্বাগতম।"
-          : "লগইন সফল হয়েছে।"
+          : "লগইন সফল হয়েছে।"
       );
     }
   } catch (error) {
@@ -1785,7 +1785,7 @@ $("otpVerifyForm").onsubmit = async event => {
       subscribeLive();
     }
 
-    toast("ইমেইল ভেরিফিকেশন সফল হয়েছে!");
+    toast("ইমেইল ভেরিফিকেশন সফল হয়েছে!");
   } catch (error) {
     showError(error);
   } finally {
@@ -1807,7 +1807,7 @@ $("resendOtpBtn").onclick = async () => {
 
     if (error) throw error;
 
-    toast("নতুন ৬ সংখ্যার কোড ইমেইলে পাঠানো হয়েছে।");
+    toast("নতুন ৬ সংখ্যার কোড ইমেইলে পাঠানো হয়েছে।");
   } catch (error) {
     showError(error);
   } finally {
@@ -1835,7 +1835,7 @@ $("forgotPasswordBtn").onclick = async () => {
 
     if (error) throw error;
 
-    toast("পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে।");
+    toast("পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে।");
   } catch (error) {
     showError(error);
   }
@@ -1848,12 +1848,12 @@ $("resetPasswordForm").onsubmit = async event => {
   const confirmPassword = $("confirmNewPassword").value;
 
   if (password.length < 6) {
-    toast("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+    toast("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
     return;
   }
 
   if (password !== confirmPassword) {
-    toast("দুইটি পাসওয়ার্ড মিলছে না।");
+    toast("দুইটি পাসওয়ার্ড মিলছে না।");
     return;
   }
 
@@ -1862,7 +1862,7 @@ $("resetPasswordForm").onsubmit = async event => {
     if (error) throw error;
 
     hide("resetPasswordModal");
-    toast("নতুন পাসওয়ার্ড সেট হয়েছে।");
+    toast("নতুন পাসওয়ার্ড সেট হয়েছে।");
   } catch (error) {
     showError(error);
   }
@@ -1933,7 +1933,7 @@ async function ensureCustomer() {
   }
 
   if (profile.role !== "customer") {
-    toast("কাস্টমার অ্যাকাউন্ট প্রয়োজন।");
+    toast("কাস্টমার অ্যাকাউন্ট প্রয়োজন।");
     return false;
   }
 
@@ -1942,7 +1942,7 @@ async function ensureCustomer() {
 
 function ensureAdmin() {
   if (!user || !profile || profile.role !== "admin") {
-    toast("এই কাজের জন্য অ্যাডমিন অনুমতি প্রয়োজন।");
+    toast("এই কাজের জন্য অ্যাডমিন অনুমতি প্রয়োজন।");
     return false;
   }
 
@@ -1958,7 +1958,7 @@ $("checkoutBtn").onclick = async () => {
   if (!rows.length) return;
 
   if (!storeOnline) {
-    toast("ক্যাফে/রেস্টুরেন্ট এখন বন্ধ আছে। এই মুহূর্তে অর্ডার নেওয়া যাচ্ছে না।");
+    toast("ক্যাফে/রেস্টুরেন্ট এখন বন্ধ আছে। এই মুহূর্তে অর্ডার নেওয়া যাচ্ছে না।");
     return;
   }
 
@@ -2046,7 +2046,7 @@ $("selectOnlinePayBtn")?.addEventListener("click", async () => {
   $("qrReferenceInput").value = "";
   $("qrRefFieldWrap")?.classList.remove("hidden");
   $("banglaQrHintText").textContent =
-    "QR কোডটি স্ক্যান করলে আপনার পেমেন্ট অ্যাপে স্বয়ংক্রিয়ভাবে এই টাকা বসে যাবে; আলাদা করে টাকা লিখতে হবে না। পেমেন্ট শেষে Transaction ID দিয়ে ভেরিফিকেশনের জন্য পাঠান।";
+    "QR কোডটি স্ক্যান করলে আপনার পেমেন্ট অ্যাপে স্বয়ংক্রিয়ভাবে এই টাকা বসে যাবে; আলাদা করে টাকা লিখতে হবে না। পেমেন্ট শেষে Transaction ID দিয়ে ভেরিফিকেশনের জন্য পাঠান।";
   $("confirmQrPaidOrderBtn").innerHTML =
     '<i class="fa-solid fa-paper-plane"></i> ভেরিফিকেশনের জন্য পাঠান — অর্ডার করুন';
 
@@ -2194,8 +2194,8 @@ async function submitCustomerOrder({
 
     toast(
       paymentStatus === "pending_verification"
-        ? "Transaction ID পাঠানো হয়েছে! অ্যাডমিন ভেরিফাই করলে PAID দেখাবে।"
-        : "আপনার অর্ডার সফলভাবে পাঠানো হয়েছে।"
+        ? "Transaction ID পাঠানো হয়েছে! অ্যাডমিন ভেরিফাই করলে PAID দেখাবে।"
+        : "আপনার অর্ডার সফলভাবে পাঠানো হয়েছে।"
     );
   } catch (error) {
     showError(error);
@@ -2216,10 +2216,10 @@ function statusLabel(status) {
     out_for_delivery: "ডেলিভারির পথে",
     completed: "ডেলিভারি সম্পন্ন",
     cancelled: "বাতিল",
-    awaiting_customer: "আপনার অনুমতির অপেক্ষায়",
-    not_required: "অনুমতি প্রয়োজন নেই",
-    accepted: "গ্রহণ করা হয়েছে",
-    rejected: "বাতিল করা হয়েছে"
+    awaiting_customer: "আপনার অনুমতির অপেক্ষায়",
+    not_required: "অনুমতি প্রয়োজন নেই",
+    accepted: "গ্রহণ করা হয়েছে",
+    rejected: "বাতিল করা হয়েছে"
   })[status] || status || "—";
 }
 
@@ -2248,14 +2248,14 @@ function paymentBadgeHTML(order) {
 }
 
 function countdownText(endAt) {
-  if (!endAt) return "সময় নির্ধারণ করা হয়নি";
+  if (!endAt) return "সময় নির্ধারণ করা হয়নি";
 
   const remaining = Math.max(
     0,
     Math.ceil((new Date(endAt).getTime() - Date.now()) / 1000)
   );
 
-  if (remaining <= 0) return "সময় শেষ";
+  if (remaining <= 0) return "সময় শেষ";
 
   const minutes = Math.floor(remaining / 60);
   const seconds = remaining % 60;
@@ -2340,7 +2340,7 @@ function deliveryTrackingMarkup(order, prefix = "customer") {
       </div>
 
       <div class="delivery-time">
-        <span>আনুমানিক ডেলিভারি সময়</span>
+        <span>আনুমানিক ডেলিভারি সময়</span>
 
         <strong
           data-countdown="${escapeHTML(timerId)}"
@@ -2348,7 +2348,7 @@ function deliveryTrackingMarkup(order, prefix = "customer") {
         >${countdownText(endAt)}</strong>
 
         <span class="delivery-note">
-          নির্ধারিত সময় অনুযায়ী বাইকটি ক্যাফে থেকে আপনার ঠিকানার দিকে এগোচ্ছে।
+          নির্ধারিত সময় অনুযায়ী বাইকটি ক্যাফে থেকে আপনার ঠিকানার দিকে এগোচ্ছে।
         </span>
       </div>
     </section>
@@ -2365,7 +2365,7 @@ function startOrderTimerTicker() {
       const value = countdownText(element.dataset.end);
       element.textContent = value;
 
-      if (value === "সময় শেষ") {
+      if (value === "সময় শেষ") {
         element.classList.add("delivery-finished");
 
         const panel = element.closest(".delivery-tracking");
@@ -2373,7 +2373,7 @@ function startOrderTimerTicker() {
 
         if (note) {
           note.textContent =
-            "আনুমানিক সময় শেষ — ডেলিভারি সম্পন্ন হলে অ্যাডমিন নিশ্চিত করবেন।";
+            "আনুমানিক সময় শেষ — ডেলিভারি সম্পন্ন হলে অ্যাডমিন নিশ্চিত করবেন।";
         }
       }
     });
@@ -2409,7 +2409,7 @@ function readMinutesInput(id, fallback = 15) {
   const value = Number($(id)?.value ?? fallback);
 
   if (!Number.isInteger(value) || value < 1 || value > 180) {
-    throw new Error("সময় ১ থেকে ১৮০ মিনিটের মধ্যে দিন।");
+    throw new Error("সময় ১ থেকে ১৮০ মিনিটের মধ্যে দিন।");
   }
 
   return value;
@@ -2574,16 +2574,15 @@ async function renderCustomer() {
           ${currentLang === "en" ? "Address" : "ঠিকানা"}: ${escapeHTML(order.customer_address || "—")}<br>
           ${currentLang === "en" ? "Payment Method" : "পেমেন্ট মাধ্যম"}: ${escapeHTML(paymentMethodLabel(order))}<br>
           ${order.payment_reference ? `Transaction ID: ${escapeHTML(order.payment_reference)}<br>` : ""}
-          ${currentLang === "en" ? "Time" : "সময়"}: ${dateTime(order.created_at)}
+          ${currentLang === "en" ? "Time" : "সময়"}: ${dateTime(order.created_at)}
         </p>
 
         ${items.map(item => `
-          <div class="cart-line">
+          <div class="cart-line ${item.item_status === "unavailable" ? "item-unavailable" : ""}">
             <div class="cart-line-info">
               <strong>${escapeHTML(item.item_name)}</strong>
               <small>
                 ${numberFmt(item.quantity)} × ${money(item.unit_price)}
-                ${item.item_status === "unavailable" ? " · পাওয়া যাচ্ছে না" : ""}
               </small>
             </div>
             <b>${money(item.line_total)}</b>
@@ -2598,7 +2597,7 @@ async function renderCustomer() {
         ${
           ["confirmed", "preparing"].includes(order.status)
             ? timerMarkup(
-                "খাবার তৈরির বাকি সময়",
+                "খাবার তৈরির বাকি সময়",
                 order.preparation_ends_at,
                 `prep-customer-${order.id}`
               )
@@ -2703,17 +2702,16 @@ async function renderAdmin() {
             ইমেইল: ${escapeHTML(emailDisplay)}<br>
             ফোন: ${escapeHTML(order.customer_phone || "—")}<br>
             ঠিকানা: ${escapeHTML(order.customer_address || "—")}<br>
-            সময়: ${dateTime(order.created_at)}
+            সময়: ${dateTime(order.created_at)}
           </p>
 
           <div>
             ${items.map(item => `
-              <div class="cart-line">
+              <div class="cart-line ${item.item_status === "unavailable" ? "item-unavailable" : ""}">
                 <div class="cart-line-info">
                   <strong>${escapeHTML(item.item_name)}</strong>
                   <small>
                     ${numberFmt(item.quantity)} × ${money(item.unit_price)}
-                    ${item.item_status === "unavailable" ? " · পাওয়া যাচ্ছে না" : ""}
                   </small>
                 </div>
 
@@ -2742,14 +2740,14 @@ async function renderAdmin() {
 
           ${
             order.approval_status === "awaiting_customer"
-              ? `<p class="status waiting">কাস্টমারের অনুমতির অপেক্ষায়</p>`
+              ? `<p class="status waiting">কাস্টমারের অনুমতির অপেক্ষায়</p>`
               : ""
           }
 
           ${
             ["confirmed", "preparing"].includes(order.status)
               ? timerMarkup(
-                  "খাবার তৈরির বাকি সময়",
+                  "খাবার তৈরির বাকি সময়",
                   order.preparation_ends_at,
                   `prep-admin-${order.id}`
                 )
@@ -2774,7 +2772,7 @@ async function renderAdmin() {
               order.status === "pending"
                 ? `
                   <div class="preparation-timer">
-                    <label for="prep-min-${escapeHTML(order.id)}">খাবার তৈরির সময় (মিনিট)</label>
+                    <label for="prep-min-${escapeHTML(order.id)}">খাবার তৈরির সময় (মিনিট)</label>
                     <div class="timer-controls">
                       <button type="button"
                         data-minute-adjust="prep-min-${escapeHTML(order.id)}"
@@ -2810,7 +2808,7 @@ async function renderAdmin() {
                 ? `
                   <div class="preparation-timer">
                     <label for="delivery-min-${escapeHTML(order.id)}">
-                      ডেলিভারির আনুমানিক সময় (মিনিট)
+                      ডেলিভারির আনুমানিক সময় (মিনিট)
                     </label>
 
                     <div class="timer-controls">
@@ -2831,7 +2829,7 @@ async function renderAdmin() {
                     data-order-status="${escapeHTML(order.id)}"
                     data-status="out_for_delivery">
                     <i class="fa-solid fa-motorcycle"></i>
-                    খাবার তৈরি হয়েছে — ডেলিভারি শুরু
+                    খাবার তৈরি হয়েছে — ডেলিভারি শুরু
                   </button>
                 `
                 : ""
@@ -2923,12 +2921,12 @@ async function renderAdmin() {
           ${order.sale_type === "offline" ? "" : `ফোন: ${escapeHTML(order.customer_phone || "—")}<br>ঠিকানা: ${escapeHTML(order.customer_address || "—")}<br>`}
           পেমেন্ট মাধ্যম: ${escapeHTML(paymentMethodLabel(order))}<br>
           ${order.payment_reference ? `Transaction ID: <strong>${escapeHTML(order.payment_reference)}</strong><br>` : ""}
-          সময়: ${dateTime(order.created_at)}
+          সময়: ${dateTime(order.created_at)}
         </p>
 
         <div>
           ${items.map(item => `
-            <div class="cart-line">
+            <div class="cart-line ${item.item_status === "unavailable" ? "item-unavailable" : ""}">
               <div class="cart-line-info">
                 <strong>${escapeHTML(item.item_name)}</strong>
                 <small>${numberFmt(item.quantity)} × ${money(item.unit_price)}</small>
@@ -3061,8 +3059,8 @@ async function renderAdmin() {
         completedCardsHtml ||
         `<p class="empty-state">${
           completedOrdersSubTab === "offline"
-            ? (currentLang === "en" ? "No completed offline orders yet." : "এখনো কোনো অফলাইন অর্ডার সম্পন্ন হয়নি।")
-            : (currentLang === "en" ? "No completed online orders yet." : "এখনো কোনো অনলাইন অর্ডার সম্পন্ন হয়নি।")
+            ? (currentLang === "en" ? "No completed offline orders yet." : "এখনো কোনো অফলাইন অর্ডার সম্পন্ন হয়নি।")
+            : (currentLang === "en" ? "No completed online orders yet." : "এখনো কোনো অনলাইন অর্ডার সম্পন্ন হয়নি।")
         }</p>`
       }
     </div>
@@ -3094,7 +3092,7 @@ async function renderAdmin() {
       if ($("dashTodayProfitVal")) {
         $("dashTodayProfitVal").textContent = money(profit);
       }
-      toast(currentLang === "en" ? "Today's expense & profit updated!" : "আজকের খরচ ও প্রফিট আপডেট হয়েছে!");
+      toast(currentLang === "en" ? "Today's expense & profit updated!" : "আজকের খরচ ও প্রফিট আপডেট হয়েছে!");
     } catch (err) {
       showError(err);
     } finally {
@@ -3172,7 +3170,7 @@ async function adminVerifyPaymentPaid(orderId) {
 
   if (error) throw error;
 
-  toast("পেমেন্ট ভেরিফাই (PAID) সম্পন্ন হয়েছে।");
+  toast("পেমেন্ট ভেরিফাই (PAID) সম্পন্ন হয়েছে।");
   await refreshActiveOnlineOrderDot();
   await renderDashboard();
 }
@@ -3214,10 +3212,10 @@ async function adminStatus(orderId, status) {
 
   toast(
     status === "out_for_delivery"
-      ? `ডেলিভারি শুরু হয়েছে (${numberFmt(deliveryMinutes)} মিনিট)। বাইকটি ঠিকানার দিকে এগোচ্ছে।`
+      ? `ডেলিভারি শুরু হয়েছে (${numberFmt(deliveryMinutes)} মিনিট)। বাইকটি ঠিকানার দিকে এগোচ্ছে।`
       : status === "completed"
-        ? "ডেলিভারি সম্পন্ন হয়েছে ও সকল অর্ডারে আপডেট হয়েছে।"
-        : "অর্ডারের অবস্থা আপডেট হয়েছে।"
+        ? "ডেলিভারি সম্পন্ন হয়েছে ও সকল অর্ডারে আপডেট হয়েছে।"
+        : "অর্ডারের অবস্থা আপডেট হয়েছে।"
   );
 
   await refreshActiveOnlineOrderDot();
@@ -3233,7 +3231,7 @@ async function markUnavailable(itemId) {
 
   if (error) throw error;
 
-  toast("কাস্টমারের অনুমতির জন্য পরিবর্তন পাঠানো হয়েছে।");
+  toast("কাস্টমারের অনুমতির জন্য পরিবর্তন পাঠানো হয়েছে।");
   await renderDashboard();
 }
 
@@ -3254,7 +3252,7 @@ async function openApproval(orderId) {
   if (error) throw error;
 
   if (order.approval_status !== "awaiting_customer") {
-    toast("এই অর্ডারে এখন অনুমতি প্রয়োজন নেই।");
+    toast("এই অর্ডারে এখন অনুমতি প্রয়োজন নেই।");
     return;
   }
 
@@ -3275,9 +3273,9 @@ async function openApproval(orderId) {
 
   $("approvalContent").innerHTML = `
     <div class="approval-box">
-      <p>দুঃখিত! নিচের কিছু খাবার বর্তমানে পাওয়া যাচ্ছে না।</p>
+      <p>দুঃখিত! নিচের কিছু খাবার বর্তমানে পাওয়া যাচ্ছে না।</p>
 
-      <h4>পাওয়া যাচ্ছে না</h4>
+      <h4>পাওয়া যাচ্ছে না</h4>
       ${
         unavailableItems.length
           ? unavailableItems.map(item => `
@@ -3286,10 +3284,10 @@ async function openApproval(orderId) {
                 <b>স্টক নেই</b>
               </div>
             `).join("")
-          : "<p>কোনো খাবার বাদ দেওয়া হয়নি।</p>"
+          : "<p>কোনো খাবার বাদ দেওয়া হয়নি।</p>"
       }
 
-      <h4>যেসব খাবার পাওয়া যাবে</h4>
+      <h4>যেসব খাবার পাওয়া যাবে</h4>
       ${
         availableItems.length
           ? availableItems.map(item => `
@@ -3357,8 +3355,8 @@ async function respondToChangedOrder(orderId, accepted) {
 
     toast(
       accepted
-        ? "পরিবর্তিত অর্ডার গ্রহণ করা হয়েছে।"
-        : "আপনার সম্পূর্ণ অর্ডার বাতিল করা হয়েছে।"
+        ? "পরিবর্তিত অর্ডার গ্রহণ করা হয়েছে।"
+        : "আপনার সম্পূর্ণ অর্ডার বাতিল করা হয়েছে।"
     );
 
     await renderDashboard();
@@ -3485,9 +3483,9 @@ function renderPrinterModalContent() {
     <div class="dashboard-panel">
       <h3>Printer Settings (58mm)</h3>
       <p class="field-hint">
-        • Model: POSIFLOW PSF-KP206<br>
-        • Paper Roll: 58mm Thermal<br>
-        • Admin Receipts: Customer Copy & Kitchen Copy (Separate Print Buttons)
+        Model: POSIFLOW PSF-KP206<br>
+        Paper Roll: 58mm Thermal<br>
+        Admin Receipts: Customer Copy & Kitchen Copy (Separate Print Buttons)
       </p>
     </div>
   `;
@@ -3636,7 +3634,7 @@ function buildCustomerCopyHTML(order, items) {
         >
         <h2>PADMA CAFE</h2>
         <p>Customer Copy</p>
-        <p>স্বাদে ও আতিথেয়তায় আপনাদের পাশে</p>
+        <p>স্বাদে ও আতিথেয়তায় আপনাদের পাশে</p>
         <p>${isOffline ? "অফলাইন বিক্রির রসিদ" : "অনলাইন অর্ডার রসিদ"}</p>
         ${
           !isOffline
@@ -3802,8 +3800,8 @@ function triggerSingleReceiptPrint(copyType) {
     setOfflineReceiptNotification(false);
     toast(
       copyType === "kitchen"
-        ? "কিচেন কপি প্রিন্টারে পাঠানো হয়েছে!"
-        : "কাস্টমার কপি প্রিন্টারে পাঠানো হয়েছে!"
+        ? "কিচেন কপি প্রিন্টারে পাঠানো হয়েছে!"
+        : "কাস্টমার কপি প্রিন্টারে পাঠানো হয়েছে!"
     );
     return;
   }
@@ -3982,7 +3980,7 @@ function renderOfflineSaleView() {
 
   $("offlineSaleContent").innerHTML = `
     <div class="offline-sale">
-      <p class="field-hint">${currentLang === "en" ? "Tap any food card to add to list. Customer details are optional." : "খাবারের ছবি বা কার্ডে চাপ দিলেই তালিকায় যোগ হবে। কাস্টমারের নাম, ফোন বা ঠিকানা বাধ্যতামূলক নয়।"}</p>
+      <p class="field-hint">${currentLang === "en" ? "Tap any food card to add to list. Customer details are optional." : "খাবারের ছবি বা কার্ডে চাপ দিলেই তালিকায় যোগ হবে। কাস্টমারের নাম, ফোন বা ঠিকানা বাধ্যতামূলক নয়।"}</p>
 
       <div class="menu-categories" id="offlineCategoryChips" style="margin-bottom: 14px;">
         ${categoryChips}
@@ -4202,7 +4200,7 @@ function renderOfflineCart() {
           <b>${money(item.subtotal)}</b>
         </div>
       `).join("")
-    : `<p class="empty-state">${currentLang === "en" ? "Tap food cards to add items." : "খাবারের কার্ডে চাপ দিয়ে তালিকায় যোগ করুন।"}</p>`;
+    : `<p class="empty-state">${currentLang === "en" ? "Tap food cards to add items." : "খাবারের কার্ডে চাপ দিয়ে তালিকায় যোগ করুন।"}</p>`;
 
   const total = rows.reduce((sum, item) => sum + item.subtotal, 0);
   $("offlineTotal").textContent = money(total);
@@ -4228,7 +4226,7 @@ async function handleOfflinePrimaryAction() {
     $("qrReferenceInput").value = "";
     $("qrRefFieldWrap")?.classList.add("hidden");
     $("banglaQrHintText").textContent =
-      "Sonali Bank Bangla QR স্ক্যান করে পেমেন্ট যাচাই করুন। Transaction ID প্রয়োজন নেই। পেমেন্ট যাচাই হলে নিচের বাটনে চাপুন।";
+      "Sonali Bank Bangla QR স্ক্যান করে পেমেন্ট যাচাই করুন। Transaction ID প্রয়োজন নেই। পেমেন্ট যাচাই হলে নিচের বাটনে চাপুন।";
     $("confirmQrPaidOrderBtn").innerHTML =
       '<i class="fa-solid fa-check-circle"></i> পেমেন্ট কনফার্ম করুন';
 
@@ -4307,7 +4305,7 @@ async function finalizeOfflineSale(paymentMethodChoice) {
     setOfflineReceiptNotification(true);
     show("receiptModal");
 
-    toast("অফলাইন বিক্রি সংরক্ষণ ও রসিদ তৈরি হয়েছে।");
+    toast("অফলাইন বিক্রি সংরক্ষণ ও রসিদ তৈরি হয়েছে।");
 
     if ($("dashboardModal")?.classList.contains("show")) {
       await renderAdmin();
@@ -4526,7 +4524,7 @@ async function loadSalesReport(type) {
                 <b>${money(order.total_amount)}</b>
               </div>
             `).join("")
-          : `<p class="empty-state">এই সময়ে কোনো সম্পন্ন বিক্রি নেই।</p>`
+          : `<p class="empty-state">এই সময়ে কোনো সম্পন্ন বিক্রি নেই।</p>`
       }
     `;
   } catch (error) {
@@ -4534,7 +4532,7 @@ async function loadSalesReport(type) {
       <div class="dashboard-panel">
         <h3>রিপোর্ট (${escapeHTML(date || "")})</h3>
         <p class="empty-state">
-          রিপোর্ট তৈরি করা যায়নি: ${escapeHTML(error.message)}
+          রিপোর্ট তৈরি করা যায়নি: ${escapeHTML(error.message)}
         </p>
       </div>
     `;
@@ -4548,7 +4546,7 @@ $("printSalesReport").onclick = () => {
 
   const currentHtml = results.innerHTML || "";
   if (!currentHtml.trim() || currentHtml.includes("রিপোর্ট লোড হচ্ছে...")) {
-    toast("রিপোর্ট লোড হওয়া পর্যন্ত অপেক্ষা করুন।");
+    toast("রিপোর্ট লোড হওয়া পর্যন্ত অপেক্ষা করুন।");
     return;
   }
 
@@ -4670,28 +4668,28 @@ function subscribeLive() {
             prev.payment_status !== "paid"
           ) {
             playCustomerNotifySound("paid");
-            toast("আপনার পেমেন্ট ভেরিফাই (PAID) সম্পন্ন হয়েছে!");
+            toast("আপনার পেমেন্ট ভেরিফাই (PAID) সম্পন্ন হয়েছে!");
           }
 
           if (order.status && order.status !== prev.status) {
             if (order.status === "confirmed" || order.status === "preparing") {
               playCustomerNotifySound("info");
-              toast("আপনার অর্ডার কনফার্ম হয়েছে ও খাবার তৈরি শুরু হয়েছে!");
+              toast("আপনার অর্ডার কনফার্ম হয়েছে ও খাবার তৈরি শুরু হয়েছে!");
             } else if (order.status === "out_for_delivery") {
               playCustomerNotifySound("info");
-              toast("খাবার রেডি হয়েছে এবং ডেলিভারির জন্য বের হয়েছে!");
+              toast("খাবার রেডি হয়েছে এবং ডেলিভারির জন্য বের হয়েছে!");
             } else if (order.status === "completed") {
               playCustomerNotifySound("completed");
-              toast("আপনার অর্ডারের ডেলিভারি সম্পন্ন হয়েছে!");
+              toast("আপনার অর্ডারের ডেলিভারি সম্পন্ন হয়েছে!");
             } else if (order.status === "cancelled") {
               playCustomerNotifySound("info");
-              toast("আপনার অর্ডারটি বাতিল করা হয়েছে।");
+              toast("আপনার অর্ডারটি বাতিল করা হয়েছে।");
             }
           }
 
           if (order.approval_status === "awaiting_customer") {
             playCustomerNotifySound("info");
-            toast("আপনার অর্ডারে পরিবর্তন হয়েছে। ড্যাশবোর্ড দেখুন।");
+            toast("আপনার অর্ডারে পরিবর্তন হয়েছে। ড্যাশবোর্ড দেখুন।");
           }
         }
 
@@ -4711,7 +4709,7 @@ $("refreshDashboardBtn")?.addEventListener("click", async () => {
   try {
     await refreshActiveOnlineOrderDot();
     await renderDashboard();
-    toast("ড্যাশবোর্ড আপডেট হয়েছে।");
+    toast("ড্যাশবোর্ড আপডেট হয়েছে।");
   } catch (error) {
     showError(error);
   }
@@ -4813,6 +4811,6 @@ window.addEventListener("scroll", () => {
     }
   } catch (error) {
     console.error("Initialization error:", error);
-    toast("ওয়েবসাইট সংযোগে সমস্যা হয়েছে।");
+    toast("ওয়েবসাইট সংযোগে সমস্যা হয়েছে।");
   }
 })();
