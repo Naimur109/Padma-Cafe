@@ -85,6 +85,8 @@ const I18N = {
     register_hint: "রেজিস্ট্রেশনের পর ইমেইলে পাঠানো ৬ সংখ্যার কোড দিয়ে ভেরিফাই করুন।",
     refresh: "রিফ্রেশ",
     print_receipt: "রসিদ প্রিন্ট করুন",
+    print_kitchen_copy: "কিচেন কপি প্রিন্ট",
+    print_customer_copy: "কাস্টমার কপি প্রিন্ট",
     sales_report: "বিক্রির রিপোর্ট",
     print_report: "রিপোর্ট প্রিন্ট করুন",
     add_to_list: "তালিকায় যোগ",
@@ -94,7 +96,8 @@ const I18N = {
     today_total_sale: "আজকের সম্পূর্ণ বিক্রি",
     today_expense: "আজকের খরচ",
     today_profit: "আজকের টোটাল প্রফিট",
-    update_btn: "আপডেট"
+    update_btn: "আপডেট",
+    out_of_stock: "স্টকে নেই"
   },
   en: {
     lang_btn: "বাংলা",
@@ -153,6 +156,8 @@ const I18N = {
     register_hint: "After registering, verify with the 6-digit code sent to your email.",
     refresh: "Refresh",
     print_receipt: "Print Receipt",
+    print_kitchen_copy: "Print Kitchen Copy",
+    print_customer_copy: "Print Customer Copy",
     sales_report: "Sales Report",
     print_report: "Print Report",
     add_to_list: "Add Item",
@@ -162,7 +167,8 @@ const I18N = {
     today_total_sale: "Today's Total Sales",
     today_expense: "Today's Expense",
     today_profit: "Today's Total Profit",
-    update_btn: "Update"
+    update_btn: "Update",
+    out_of_stock: "Out of Stock"
   }
 };
 
@@ -361,6 +367,61 @@ function showError(error) {
 }
 
 // ------------------------------------------------------
+// OUT OF STOCK STORAGE & HELPERS
+// ------------------------------------------------------
+
+const OUT_OF_STOCK_STORAGE_KEY = "padma_out_of_stock_items";
+let outOfStockIds = new Set();
+
+function loadOutOfStockFromStorage() {
+  try {
+    const raw = localStorage.getItem(OUT_OF_STOCK_STORAGE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(arr)) {
+      outOfStockIds = new Set(arr.map(String));
+    }
+  } catch (_) {
+    outOfStockIds = new Set();
+  }
+}
+
+function saveOutOfStockToStorage() {
+  try {
+    localStorage.setItem(OUT_OF_STOCK_STORAGE_KEY, JSON.stringify([...outOfStockIds]));
+  } catch (_) {}
+}
+
+function isItemOutOfStock(itemId) {
+  return outOfStockIds.has(String(itemId));
+}
+
+function toggleItemOutOfStock(itemId) {
+  const idStr = String(itemId);
+  const target = MENU.find(m => m.id === idStr);
+  if (outOfStockIds.has(idStr)) {
+    outOfStockIds.delete(idStr);
+    saveOutOfStockToStorage();
+    delete cart[idStr];
+    delete offlineCart[idStr];
+    toast(`${target ? itemNameText(target) : idStr} ${currentLang === "en" ? "marked back in stock." : "আবার স্টকে যুক্ত হয়েছে।"}`);
+  } else {
+    outOfStockIds.add(idStr);
+    saveOutOfStockToStorage();
+    delete cart[idStr];
+    delete offlineCart[idStr];
+    toast(`${target ? itemNameText(target) : idStr} ${currentLang === "en" ? "marked Out of Stock!" : "আউট অফ স্টক (স্টকে নেই) মার্ক করা হয়েছে!"}`);
+  }
+  renderMenu();
+  renderCart();
+  if ($("offlineSaleModal")?.classList.contains("show")) {
+    renderOfflineMenu();
+    renderOfflineCart();
+  }
+}
+
+loadOutOfStockFromStorage();
+
+// ------------------------------------------------------
 // MENU DATA & OFFER DISCOUNT / TIMER ENGINE
 // ------------------------------------------------------
 
@@ -526,8 +587,8 @@ let offlinePaymentMethod = "cod";
 let offlineQrActive = false;
 let hasUnprintedOfflineReceipt = false;
 let hasActiveOnlineOrders = false;
-let dashboardTabFilter = "all"; // "all" (summary + expense/profit + completed online/offline list) | "online" (active online orders only)
-let completedOrdersSubTab = "online"; // "online" | "offline" inside "all" dashboard
+let dashboardTabFilter = "all";
+let completedOrdersSubTab = "online";
 let printerBridgeState = {
   connected: false,
   printerName: "POSIFLOW PSF-KP206",
@@ -1131,7 +1192,7 @@ $("slideLogoutBtn")?.addEventListener("click", async () => {
 });
 
 // ------------------------------------------------------
-// MENU DISPLAY, SEARCH & ADMIN INLINE PRICE/DISCOUNT/TIMER
+// MENU DISPLAY, SEARCH, OUT OF STOCK & ADMIN INLINE PRICE/DISCOUNT/TIMER
 // ------------------------------------------------------
 
 function renderCategories() {
@@ -1151,6 +1212,7 @@ function renderCategories() {
 
 function menuCardHTML(item) {
   const isAdmin = Boolean(user && profile && profile.role === "admin");
+  const outOfStock = isItemOutOfStock(item.id);
   const hasOffer = isOfferActive(item);
   const discPct = activeDiscountPercent(item);
   const finalPrice = effectiveItemPrice(item);
@@ -1180,16 +1242,22 @@ function menuCardHTML(item) {
             <input type="number" min="0" max="720" step="0.5" id="edit-hrs-${escapeHTML(item.id)}" value="${escapeHTML(offerRemainingHoursInputValue(item))}" placeholder="0">
           </label>
         </div>
-        <button type="button" class="gold-btn small-btn wide" data-save-menu-item="${escapeHTML(item.id)}">
-          <i class="fa-solid fa-check"></i>
-          ${escapeHTML(t("update_btn"))}
-        </button>
+        <div class="admin-card-btn-row">
+          <button type="button" class="${outOfStock ? "gold-btn" : "danger-btn"} small-btn" data-toggle-stock="${escapeHTML(item.id)}">
+            <i class="fa-solid ${outOfStock ? "fa-check" : "fa-ban"}"></i>
+            ${outOfStock ? (currentLang === "en" ? "In Stock" : "স্টকে আছে") : (currentLang === "en" ? "Out of Stock" : "আউট অফ স্টক")}
+          </button>
+          <button type="button" class="gold-btn small-btn" data-save-menu-item="${escapeHTML(item.id)}">
+            <i class="fa-solid fa-check"></i>
+            ${escapeHTML(t("update_btn"))}
+          </button>
+        </div>
       </div>
     `
     : "";
 
   return `
-    <article class="menu-card">
+    <article class="menu-card ${outOfStock ? "out-of-stock" : ""}">
       <div class="menu-card-media">
         ${
           item.image
@@ -1206,6 +1274,11 @@ function menuCardHTML(item) {
         ${
           hasOffer
             ? `<span class="menu-discount-badge">-${numberFmt(discPct)}%</span>`
+            : ""
+        }
+        ${
+          outOfStock
+            ? `<span class="menu-out-of-stock-badge">${escapeHTML(t("out_of_stock"))}</span>`
             : ""
         }
       </div>
@@ -1234,9 +1307,10 @@ function menuCardHTML(item) {
             class="add-cart-btn"
             type="button"
             data-add="${escapeHTML(item.id)}"
+            ${outOfStock ? "disabled" : ""}
           >
-            <i class="fa-solid fa-plus"></i>
-            ${escapeHTML(t("add_to_list"))}
+            <i class="fa-solid ${outOfStock ? "fa-ban" : "fa-plus"}"></i>
+            ${escapeHTML(outOfStock ? t("out_of_stock") : t("add_to_list"))}
           </button>
         </div>
       </div>
@@ -1282,6 +1356,13 @@ $("menuCategories")?.addEventListener("click", event => {
 $("menuSearch")?.addEventListener("input", renderMenu);
 
 $("menuGrid")?.addEventListener("click", async event => {
+  const stockBtn = event.target.closest("[data-toggle-stock]");
+  if (stockBtn) {
+    if (!ensureAdmin()) return;
+    toggleItemOutOfStock(stockBtn.dataset.toggleStock);
+    return;
+  }
+
   const saveBtn = event.target.closest("[data-save-menu-item]");
   if (saveBtn) {
     if (!ensureAdmin()) return;
@@ -1359,6 +1440,11 @@ $("menuGrid")?.addEventListener("click", async event => {
 // ------------------------------------------------------
 
 function addCart(id) {
+  if (isItemOutOfStock(id)) {
+    toast(currentLang === "en" ? "This item is currently Out of Stock." : "এই খাবারটি বর্তমানে স্টকে নেই।");
+    return;
+  }
+
   const item = MENU.find(product => product.id === id);
   if (!item) return;
 
@@ -1369,6 +1455,11 @@ function addCart(id) {
 }
 
 function changeQty(id, difference) {
+  if (difference > 0 && isItemOutOfStock(id)) {
+    toast(currentLang === "en" ? "This item is currently Out of Stock." : "এই খাবারটি বর্তমানে স্টকে নেই।");
+    return;
+  }
+
   cart[id] = Math.max(0, (cart[id] || 0) + difference);
 
   if (!cart[id]) delete cart[id];
@@ -1379,6 +1470,7 @@ function changeQty(id, difference) {
 function cartRows() {
   return Object.entries(cart)
     .map(([id, qty]) => {
+      if (isItemOutOfStock(id)) return null;
       const item = MENU.find(product => product.id === id);
       if (!item || qty < 1) return null;
 
@@ -2073,7 +2165,7 @@ async function submitCustomerOrder({
     hide(sourceModalId);
 
     currentReceipt = { order: createdOrder, items: receiptItems };
-    $("receiptContent").innerHTML = receiptHTML(createdOrder, receiptItems);
+    renderReceiptModalView(createdOrder, receiptItems);
     show("receiptModal");
 
     toast(
@@ -2520,9 +2612,7 @@ async function renderCustomer() {
 }
 
 // ------------------------------------------------------
-// ADMIN DASHBOARD:
-// - "online": ONLY active/ongoing online orders (clears when completed/cancelled)
-// - "all": Admin Controls (no extra Printer button) + Today's Summary + Expense/Profit + Completed Online/Offline Orders Tabs
+// ADMIN DASHBOARD
 // ------------------------------------------------------
 
 async function renderAdmin() {
@@ -3373,7 +3463,7 @@ function renderPrinterModalContent() {
       <p class="field-hint">
         • Model: POSIFLOW PSF-KP206<br>
         • Paper Roll: 58mm Thermal<br>
-        • Admin Receipts: Customer Copy + Kitchen Copy
+        • Admin Receipts: Customer Copy & Kitchen Copy (Separate Print Buttons)
       </p>
     </div>
   `;
@@ -3413,7 +3503,7 @@ function renderPrinterModalContent() {
   });
 }
 
-function buildThermalPrintPayload(order, items, includeKitchenCopy = true) {
+function buildSingleCopyThermalPayload(order, items, copyType) {
   const receiptNo = String(order.id || "").slice(0, 8).toUpperCase();
   const formattedDateTime = dateTime(order.created_at);
 
@@ -3428,21 +3518,32 @@ function buildThermalPrintPayload(order, items, includeKitchenCopy = true) {
     order.total_amount ?? normalizedItems.reduce((sum, i) => sum + i.lineTotal, 0)
   );
 
+  if (copyType === "kitchen") {
+    return {
+      type: order.sale_type === "offline" ? "offline_kitchen_copy" : "online_kitchen_copy",
+      copies: ["kitchen"],
+      paperWidth: "58mm",
+      printerModel: "POSIFLOW PSF-KP206",
+      kitchenCopy: {
+        cafeName: "PADMA CAFE",
+        copyTitle: "Kitchen Copy",
+        receiptNumber: receiptNo,
+        dateTime: formattedDateTime,
+        items: normalizedItems.map(i => ({
+          name: i.name,
+          quantity: i.quantity
+        }))
+      },
+      customerCopy: null
+    };
+  }
+
   return {
-    type: order.sale_type === "offline" ? "offline_receipt" : "online_receipt",
-    copies: includeKitchenCopy ? ["customer", "kitchen"] : ["customer"],
+    type: order.sale_type === "offline" ? "offline_customer_copy" : "online_customer_copy",
+    copies: ["customer"],
     paperWidth: "58mm",
     printerModel: "POSIFLOW PSF-KP206",
-    kitchenCopy: includeKitchenCopy ? {
-      cafeName: "PADMA CAFE",
-      copyTitle: "Kitchen Copy",
-      receiptNumber: receiptNo,
-      dateTime: formattedDateTime,
-      items: normalizedItems.map(i => ({
-        name: i.name,
-        quantity: i.quantity
-      }))
-    } : null,
+    kitchenCopy: null,
     customerCopy: {
       cafeName: "PADMA CAFE",
       logoUrl: CAFE_LOGO_URL,
@@ -3461,7 +3562,7 @@ function buildThermalPrintPayload(order, items, includeKitchenCopy = true) {
 }
 
 // ------------------------------------------------------
-// RECEIPT & PRINT (KITCHEN COPY ONLY FOR ADMIN)
+// RECEIPT & 2 SEPARATE PRINT BUTTONS (KITCHEN COPY vs CUSTOMER COPY)
 // ------------------------------------------------------
 
 async function getOrderForReceipt(orderId) {
@@ -3482,8 +3583,7 @@ async function getOrderForReceipt(orderId) {
   return { order, items };
 }
 
-function receiptHTML(order, items) {
-  const isAdminViewer = Boolean(profile && profile.role === "admin");
+function buildCustomerCopyHTML(order, items) {
   const isOffline = order.sale_type === "offline";
   const isOnlinePaid = !isOffline && order.payment_status === "paid";
   const isOnlinePendingVerify =
@@ -3503,18 +3603,8 @@ function receiptHTML(order, items) {
     </tr>
   `).join("");
 
-  const kitchenRows = items.map(item => `
-    <tr>
-      <td>
-        ${escapeHTML(item.item_name)}
-        ${item.item_status === "unavailable" ? " (স্টক নেই)" : ""}
-      </td>
-      <td style="text-align:right;">${numberFmt(item.quantity)}</td>
-    </tr>
-  `).join("");
-
-  const customerCopyHtml = `
-    <div class="receipt-paper">
+  return `
+    <div class="receipt-paper customer-copy-block" id="customerCopyPaper">
       <div class="receipt-header">
         <img
           src="${CAFE_LOGO_URL}"
@@ -3583,13 +3673,21 @@ function receiptHTML(order, items) {
       </div>
     </div>
   `;
+}
 
-  if (!isAdminViewer) {
-    return customerCopyHtml;
-  }
+function buildKitchenCopyHTML(order, items) {
+  const kitchenRows = items.map(item => `
+    <tr>
+      <td>
+        ${escapeHTML(item.item_name)}
+        ${item.item_status === "unavailable" ? " (স্টক নেই)" : ""}
+      </td>
+      <td style="text-align:right;">${numberFmt(item.quantity)}</td>
+    </tr>
+  `).join("");
 
-  const kitchenCopyHtml = `
-    <div class="receipt-paper kitchen-copy-block">
+  return `
+    <div class="receipt-paper kitchen-copy-block" id="kitchenCopyPaper">
       <div class="receipt-header">
         <span class="kitchen-copy-badge">Kitchen Copy</span>
         <h2>PADMA CAFE</h2>
@@ -3608,45 +3706,93 @@ function receiptHTML(order, items) {
       </table>
     </div>
   `;
+}
 
-  return `${customerCopyHtml}${kitchenCopyHtml}`;
+function receiptHTML(order, items) {
+  const isAdminViewer = Boolean(profile && profile.role === "admin");
+  const customerCopyHtml = buildCustomerCopyHTML(order, items);
+
+  if (!isAdminViewer) {
+    return customerCopyHtml;
+  }
+
+  return `${customerCopyHtml}${buildKitchenCopyHTML(order, items)}`;
+}
+
+function renderReceiptModalView(order, items) {
+  const isAdminViewer = Boolean(profile && profile.role === "admin");
+  $("receiptContent").innerHTML = receiptHTML(order, items);
+
+  const kitchenBtn = $("printKitchenCopyBtn");
+  const customerBtn = $("printCustomerCopyBtn");
+  const btnsWrap = $("receiptPrintButtonsWrap");
+
+  if (kitchenBtn) {
+    kitchenBtn.classList.toggle("hidden", !isAdminViewer);
+    const labelSpan = kitchenBtn.querySelector("span");
+    if (labelSpan) labelSpan.textContent = t("print_kitchen_copy");
+  }
+  if (customerBtn) {
+    const labelSpan = customerBtn.querySelector("span");
+    if (labelSpan) labelSpan.textContent = t("print_customer_copy");
+  }
+  if (btnsWrap) {
+    btnsWrap.classList.toggle("single-btn-mode", !isAdminViewer);
+  }
 }
 
 async function showReceipt(orderId) {
   try {
     const { order, items } = await getOrderForReceipt(orderId);
     currentReceipt = { order, items };
-    $("receiptContent").innerHTML = receiptHTML(order, items);
+    renderReceiptModalView(order, items);
     show("receiptModal");
   } catch (error) {
     showError(error);
   }
 }
 
-$("printReceiptBtn").onclick = () => {
+function triggerSingleReceiptPrint(copyType) {
   if (!currentReceipt) {
     toast("প্রথমে একটি রসিদ খুলুন।");
     return;
   }
 
-  const isAdminViewer = Boolean(profile && profile.role === "admin");
-  const payload = buildThermalPrintPayload(currentReceipt.order, currentReceipt.items, isAdminViewer);
+  if (copyType === "kitchen" && !(profile && profile.role === "admin")) {
+    toast("কিচেন কপি প্রিন্ট করার অনুমতি নেই।");
+    return;
+  }
+
+  const singleCopyHtml = copyType === "kitchen"
+    ? buildKitchenCopyHTML(currentReceipt.order, currentReceipt.items)
+    : buildCustomerCopyHTML(currentReceipt.order, currentReceipt.items);
+
+  const payload = buildSingleCopyThermalPayload(currentReceipt.order, currentReceipt.items, copyType);
   const bridged = sendFlutterBridgeCommand("printReceipt", {
+    copyType,
     receiptData: payload,
-    html: $("receiptContent").innerHTML
+    html: singleCopyHtml
   });
 
   if (bridged) {
     setOfflineReceiptNotification(false);
-    toast(isAdminViewer ? "Customer Copy ও Kitchen Copy প্রিন্টারে পাঠানো হয়েছে!" : "রসিদ প্রিন্টারে পাঠানো হয়েছে!");
+    toast(
+      copyType === "kitchen"
+        ? "কিচেন কপি প্রিন্টারে পাঠানো হয়েছে!"
+        : "কাস্টমার কপি প্রিন্টারে পাঠানো হয়েছে!"
+    );
     return;
   }
 
-  const content = $("receiptContent").innerHTML;
   const printWindow = window.open("", "_blank", "width=450,height=700");
 
   if (!printWindow) {
+    document.body.classList.toggle("print-only-kitchen", copyType === "kitchen");
+    document.body.classList.toggle("print-only-customer", copyType === "customer");
     window.print();
+    setTimeout(() => {
+      document.body.classList.remove("print-only-kitchen", "print-only-customer");
+    }, 500);
     return;
   }
 
@@ -3655,7 +3801,7 @@ $("printReceiptBtn").onclick = () => {
     <html lang="bn">
     <head>
       <meta charset="UTF-8">
-      <title>Padma Cafe Receipt</title>
+      <title>Padma Cafe ${copyType === "kitchen" ? "Kitchen Copy" : "Customer Copy"}</title>
       <style>
         * { box-sizing: border-box; }
         body {
@@ -3671,12 +3817,6 @@ $("printReceiptBtn").onclick = () => {
           margin: auto;
           padding: 8px;
           font-size: 12px;
-        }
-        .kitchen-copy-block {
-          margin-top: 16px;
-          padding-top: 12px;
-          border-top: 2px dashed #111;
-          page-break-before: always;
         }
         .kitchen-copy-badge {
           display: inline-block;
@@ -3766,7 +3906,7 @@ $("printReceiptBtn").onclick = () => {
       </style>
     </head>
     <body>
-      ${content}
+      ${singleCopyHtml}
       <script>
         window.onload = function() {
           setTimeout(function() {
@@ -3779,10 +3919,18 @@ $("printReceiptBtn").onclick = () => {
   `);
 
   printWindow.document.close();
-};
+}
+
+$("printKitchenCopyBtn")?.addEventListener("click", () => {
+  triggerSingleReceiptPrint("kitchen");
+});
+
+$("printCustomerCopyBtn")?.addEventListener("click", () => {
+  triggerSingleReceiptPrint("customer");
+});
 
 // ------------------------------------------------------
-// OFFLINE SALE / POS (3-COL VERTICAL GRID + LIVE MENU PRICE/DISCOUNT)
+// OFFLINE SALE / POS (3-COL VERTICAL GRID + LIVE MENU PRICE/DISCOUNT + OUT OF STOCK)
 // ------------------------------------------------------
 
 function openOfflineSale() {
@@ -3875,6 +4023,11 @@ function renderOfflineSaleView() {
     if (!card) return;
 
     const id = card.dataset.offlineAdd;
+    if (isItemOutOfStock(id)) {
+      toast("এই খাবারটি বর্তমানে আউট অফ স্টক (স্টকে নেই)।");
+      return;
+    }
+
     offlineCart[id] = (offlineCart[id] || 0) + 1;
     renderOfflineMenu();
     renderOfflineCart();
@@ -3887,6 +4040,11 @@ function renderOfflineSaleView() {
     if (changeBtn) {
       const id = changeBtn.dataset.offlineChange;
       const diff = Number(changeBtn.dataset.diff);
+
+      if (diff > 0 && isItemOutOfStock(id)) {
+        toast("এই খাবারটি বর্তমানে আউট অফ স্টক (স্টকে নেই)।");
+        return;
+      }
 
       offlineCart[id] = Math.max(0, (offlineCart[id] || 0) + diff);
       if (!offlineCart[id]) delete offlineCart[id];
@@ -3926,13 +4084,15 @@ function renderOfflineMenu() {
     : MENU.filter(item => item.category === offlineSelectedCategory);
 
   container.innerHTML = items.map(item => {
-    const qtyInCart = offlineCart[item.id] || 0;
+    const outOfStock = isItemOutOfStock(item.id);
+    const qtyInCart = outOfStock ? 0 : (offlineCart[item.id] || 0);
     const unitPrice = effectiveItemPrice(item);
     return `
       <button
         type="button"
-        class="offline-pos-card-item ${qtyInCart > 0 ? "in-cart" : ""}"
+        class="offline-pos-card-item ${qtyInCart > 0 ? "in-cart" : ""} ${outOfStock ? "out-of-stock" : ""}"
         data-offline-add="${escapeHTML(item.id)}"
+        ${outOfStock ? "disabled" : ""}
       >
         <div class="offline-pos-thumb">
           ${
@@ -3956,7 +4116,7 @@ function renderOfflineMenu() {
 
         <div class="offline-pos-info">
           <strong>${escapeHTML(itemNameText(item))}</strong>
-          <span>${money(unitPrice)}</span>
+          <span>${outOfStock ? escapeHTML(t("out_of_stock")) : money(unitPrice)}</span>
         </div>
       </button>
     `;
@@ -3966,6 +4126,7 @@ function renderOfflineMenu() {
 function offlineRows() {
   return Object.entries(offlineCart)
     .map(([id, qty]) => {
+      if (isItemOutOfStock(id)) return null;
       const item = MENU.find(product => product.id === id);
       if (!item || qty < 1) return null;
 
@@ -4113,7 +4274,7 @@ async function finalizeOfflineSale(paymentMethodChoice) {
     }));
 
     currentReceipt = { order: sale, items: receiptItems };
-    $("receiptContent").innerHTML = receiptHTML(sale, receiptItems);
+    renderReceiptModalView(sale, receiptItems);
 
     offlineCart = {};
     offlineQrActive = false;
@@ -4135,8 +4296,26 @@ async function finalizeOfflineSale(paymentMethodChoice) {
 }
 
 // ------------------------------------------------------
-// SALES REPORT (DAILY, MONTHLY & FULL HISTORY)
+// SALES REPORT (DAILY, MONTHLY & FULL HISTORY + ACTIVE GOLD TAB + FULL PRINT)
 // ------------------------------------------------------
+
+function syncReportTabActiveClasses(activeType) {
+  const map = {
+    daily: "dailyReportBtn",
+    monthly: "monthlyReportBtn",
+    all: "allTimeReportBtn"
+  };
+
+  Object.entries(map).forEach(([key, btnId]) => {
+    const btn = $(btnId);
+    if (!btn) return;
+    const isActive = key === activeType;
+    btn.classList.toggle("active", isActive);
+    btn.classList.toggle("gold-btn", isActive);
+    btn.classList.toggle("outline", !isActive);
+    btn.setAttribute("aria-selected", isActive ? "true" : "false");
+  });
+}
 
 async function openSalesReport() {
   if (!ensureAdmin()) return;
@@ -4154,16 +4333,16 @@ async function openSalesReport() {
         </label>
       </div>
 
-      <div class="report-actions">
-        <button type="button" id="dailyReportBtn" class="gold-btn">
+      <div class="report-actions" role="tablist" aria-label="Sales Report Tabs">
+        <button type="button" id="dailyReportBtn" class="report-tab-btn gold-btn active" aria-selected="true">
           দৈনিক রিপোর্ট
         </button>
 
-        <button type="button" id="monthlyReportBtn" class="outline">
+        <button type="button" id="monthlyReportBtn" class="report-tab-btn outline" aria-selected="false">
           মান্থলি সেল রিপোর্ট
         </button>
 
-        <button type="button" id="allTimeReportBtn" class="outline">
+        <button type="button" id="allTimeReportBtn" class="report-tab-btn outline" aria-selected="false">
           সম্পূর্ণ হিস্টোরি রিপোর্ট
         </button>
       </div>
@@ -4176,12 +4355,16 @@ async function openSalesReport() {
 
   $("reportDate").onchange = event => {
     reportDate = event.target.value || dhakaDate(new Date());
+    if (reportType === "daily" || reportType === "monthly") {
+      loadSalesReport(reportType);
+    }
   };
 
   $("dailyReportBtn").onclick = () => loadSalesReport("daily");
   $("monthlyReportBtn").onclick = () => loadSalesReport("monthly");
   $("allTimeReportBtn").onclick = () => loadSalesReport("all");
 
+  syncReportTabActiveClasses(reportType);
   show("salesReportModal");
   await loadSalesReport(reportType);
 }
@@ -4190,6 +4373,8 @@ async function loadSalesReport(type) {
   if (!ensureAdmin()) return;
 
   reportType = type;
+  syncReportTabActiveClasses(type);
+
   const date = $("reportDate")?.value || reportDate;
 
   if (type !== "all" && !date) {
@@ -4198,7 +4383,7 @@ async function loadSalesReport(type) {
   }
 
   const result = $("reportResults");
-  result.innerHTML = `<p class="loading">রিপোর্ট তৈরি হচ্ছে...</p>`;
+  result.innerHTML = `<p class="loading">রিপোর্ট লোড হচ্ছে...</p>`;
 
   try {
     let query = db
@@ -4322,9 +4507,12 @@ async function loadSalesReport(type) {
     `;
   } catch (error) {
     result.innerHTML = `
-      <p class="empty-state">
-        রিপোর্ট তৈরি করা যায়নি: ${escapeHTML(error.message)}
-      </p>
+      <div class="dashboard-panel">
+        <h3>রিপোর্ট (${escapeHTML(date || "")})</h3>
+        <p class="empty-state">
+          রিপোর্ট তৈরি করা যায়নি: ${escapeHTML(error.message)}
+        </p>
+      </div>
     `;
     showError(error);
   }
@@ -4333,6 +4521,12 @@ async function loadSalesReport(type) {
 $("printSalesReport").onclick = () => {
   const results = $("reportResults");
   if (!results) return;
+
+  const currentHtml = results.innerHTML || "";
+  if (!currentHtml.trim() || currentHtml.includes("রিপোর্ট লোড হচ্ছে...")) {
+    toast("রিপোর্ট লোড হওয়া পর্যন্ত অপেক্ষা করুন।");
+    return;
+  }
 
   const printWindow = window.open("", "_blank", "width=700,height=800");
   if (!printWindow) {
@@ -4381,7 +4575,7 @@ $("printSalesReport").onclick = () => {
     <body>
       <h1>PADMA CAFE</h1>
       <h2>বিক্রির রিপোর্ট</h2>
-      ${results.innerHTML}
+      ${currentHtml}
       <script>
         window.onload = function() {
           setTimeout(function() {
