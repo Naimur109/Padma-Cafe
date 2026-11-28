@@ -64,6 +64,21 @@ body.modal-open {
   display: none !important;
 }
 
+/* কাস্টমার বা গেস্ট ভিউতে অ্যাডমিন সুইচ কখনোই দেখাবে না */
+body:not(.role-admin) .store-switch-wrap,
+body:not(.role-admin) #adminStoreSwitchWrap,
+body:not(.role-admin) #adminPrinterBtn,
+body:not(.role-admin) #adminOfflineReceiptBtn,
+body:not(.role-admin) #adminOnlineOrdersBtn {
+  display: none !important;
+}
+
+/* অ্যাডমিন ভিউতে কাস্টমার ব্যাজ ও কার্ট বাটন দেখাবে না */
+body.role-admin #customerStoreBadge,
+body.role-admin #cartBtn {
+  display: none !important;
+}
+
 img {
   max-width: 100%;
   display: block;
@@ -218,7 +233,7 @@ a {
 }
 
 /* Store Open/Close Switch (Admin Only) */
-.store-switch-wrap {
+body.role-admin .store-switch-wrap {
   padding: 3px !important;
   background: var(--surface-2);
   border: 1px solid var(--border-strong);
@@ -464,7 +479,7 @@ a {
 }
 
 /* =========================================================
-   HERO SECTION (আসল সন্ধ্যাবেলার ক্যাফের ছবি)
+   HERO SECTION (আসল সন্ধ্যাবেলার/রাতের ক্যাফের ছবি)
    ========================================================= */
 .hero {
   position: relative;
@@ -474,9 +489,10 @@ a {
   justify-content: center;
   text-align: center;
   padding: 64px 20px;
-  background:
-    url("https://i.ibb.co/5gVjYxnd/2-F219-EBE-0-E4-F-4-A8-E-AD8-D-93-F03-EC9-FF7-B.png")
-    center/cover no-repeat;
+  background-image: url("https://i.ibb.co/5gVjYxnd/2-F219-EBE-0-E4-F-4-A8-E-AD8-D-93-F03-EC9-FF7-B.png");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
 
 .hero-overlay {
