@@ -1070,7 +1070,7 @@ function updateHeaderAuthButtons() {
     printerBtn?.classList.add("hidden");
     offlineBtn?.classList.add("hidden");
     onlineBtn?.classList.add("hidden");
-    cartBtn?.classList.remove("hidden");
+    cartBtn?.classList.add("hidden");
     setOfflineReceiptNotification(false);
     setOnlineOrderNotification(false);
     applyStoreStatusUI();
