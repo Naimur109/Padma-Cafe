@@ -405,6 +405,10 @@ function isItemOutOfStock(itemId) {
   return outOfStockIds.has(String(itemId));
 }
 
+function isOrderItemUnavailable(item) {
+  return String(item?.status || item?.item_status || "available") === "unavailable";
+}
+
 async function toggleItemOutOfStock(itemId) {
   if (!ensureAdmin()) return;
   const idStr = String(itemId);
@@ -2204,6 +2208,7 @@ async function submitCustomerOrder({
       quantity: item.qty,
       unit_price: item.unitPrice,
       line_total: item.subtotal,
+      status: "available",
       item_status: "active"
     }));
 
@@ -2245,6 +2250,7 @@ function statusLabel(status) {
     completed: "ডেলিভারি সম্পন্ন",
     cancelled: "বাতিল",
     awaiting_customer: "আপনার অনুমতির অপেক্ষায়",
+    awaiting_customer_approval: "আপনার অনুমতির অপেক্ষায়",
     not_required: "অনুমতি প্রয়োজন নেই",
     accepted: "গ্রহণ করা হয়েছে",
     rejected: "বাতিল করা হয়েছে"
@@ -2584,6 +2590,9 @@ async function renderCustomer() {
 
   for (const order of data) {
     const items = await fetchItems(order.id);
+    const needsApproval =
+      order.approval_status === "awaiting_customer" ||
+      order.status === "awaiting_customer_approval";
 
     output += `
       <article class="order-card">
@@ -2605,17 +2614,21 @@ async function renderCustomer() {
           ${currentLang === "en" ? "Time" : "সময়"}: ${dateTime(order.created_at)}
         </p>
 
-        ${items.map(item => `
-          <div class="cart-line ${(item.status === "unavailable" || item.item_status === "unavailable") ? "item-unavailable" : ""}" style="${(item.status === "unavailable" || item.item_status === "unavailable") ? "color:#ff5c5c;text-decoration:line-through;opacity:0.85;" : ""}">
-            <div class="cart-line-info">
-              <strong>${escapeHTML(item.item_name)}</strong>
-              <small>
-                ${numberFmt(item.quantity)} × ${money(item.unit_price)}
-              </small>
+        ${items.map(item => {
+          const isUnavail = isOrderItemUnavailable(item);
+          return `
+            <div class="cart-line ${isUnavail ? "item-unavailable" : ""}" style="${isUnavail ? "color:#ff5c5c;text-decoration:line-through;opacity:0.85;" : ""}">
+              <div class="cart-line-info">
+                <strong>${escapeHTML(item.item_name)}</strong>
+                <small>
+                  ${numberFmt(item.quantity)} × ${money(item.unit_price)}
+                  ${isUnavail ? " · স্টকে নেই" : ""}
+                </small>
+              </div>
+              <b>${money(item.line_total)}</b>
             </div>
-            <b>${money(item.line_total)}</b>
-          </div>
-        `).join("")}
+          `;
+        }).join("")}
 
         <div class="total-line">
           <b>${currentLang === "en" ? "Total" : "মোট"}</b>
@@ -2635,7 +2648,7 @@ async function renderCustomer() {
         ${deliveryTrackingMarkup(order, "customer")}
 
         ${
-          order.approval_status === "awaiting_customer"
+          needsApproval
             ? `<button
                  class="gold-btn wide"
                  type="button"
@@ -2710,6 +2723,11 @@ async function renderAdmin() {
         order.payment_method === "online_qr" &&
         order.payment_status !== "paid";
 
+      const hasUnavailableItem = items.some(isOrderItemUnavailable);
+      const isAlreadyAwaitingCustomer =
+        order.approval_status === "awaiting_customer" ||
+        order.status === "awaiting_customer_approval";
+
       onlineCardsHtml += `
         <article class="order-card">
           <h3>
@@ -2734,31 +2752,34 @@ async function renderAdmin() {
           </p>
 
           <div>
-            ${items.map(item => `
-              <div class="cart-line ${item.item_status === "unavailable" ? "item-unavailable" : ""}">
-                <div class="cart-line-info">
-                  <strong>${escapeHTML(item.item_name)}</strong>
-                  <small>
-                    ${numberFmt(item.quantity)} × ${money(item.unit_price)}
-                  </small>
-                </div>
+            ${items.map(item => {
+              const isUnavail = isOrderItemUnavailable(item);
+              return `
+                <div class="cart-line ${isUnavail ? "item-unavailable" : ""}" style="${isUnavail ? "color:#ff5c5c;text-decoration:line-through;opacity:0.85;" : ""}">
+                  <div class="cart-line-info">
+                    <strong>${escapeHTML(item.item_name)}</strong>
+                    <small>
+                      ${numberFmt(item.quantity)} × ${money(item.unit_price)}
+                      ${isUnavail ? " · স্টকে নেই" : ""}
+                    </small>
+                  </div>
 
-                <div>
-                  <b>${money(item.line_total)}</b>
+                  <div>
+                    <b>${money(item.line_total)}</b>
 
-                  ${
-                    order.status === "pending" &&
-                    item.item_status === "active"
-                      ? `<button
-                           class="outline"
-                           type="button"
-                           data-unavailable="${escapeHTML(item.id)}"
-                         >স্টক নেই</button>`
-                      : ""
-                  }
+                    ${
+                      order.status === "pending" && !isUnavail
+                        ? `<button
+                             class="outline"
+                             type="button"
+                             data-unavailable="${escapeHTML(item.id)}"
+                           >স্টক নেই</button>`
+                        : ""
+                    }
+                  </div>
                 </div>
-              </div>
-            `).join("")}
+              `;
+            }).join("")}
           </div>
 
           <div class="total-line">
@@ -2767,7 +2788,20 @@ async function renderAdmin() {
           </div>
 
           ${
-            order.approval_status === "awaiting_customer"
+            hasUnavailableItem && !isAlreadyAwaitingCustomer
+              ? `<button
+                   class="gold-btn wide"
+                   type="button"
+                   data-send-approval="${escapeHTML(order.id)}"
+                 >
+                   <i class="fa-solid fa-paper-plane"></i>
+                   কাস্টমারের অনুমতির জন্য পাঠান
+                 </button>`
+              : ""
+          }
+
+          ${
+            isAlreadyAwaitingCustomer
               ? `<p class="status waiting">কাস্টমারের অনুমতির অপেক্ষায়</p>`
               : ""
           }
@@ -2953,15 +2987,18 @@ async function renderAdmin() {
         </p>
 
         <div>
-          ${items.map(item => `
-            <div class="cart-line ${item.item_status === "unavailable" ? "item-unavailable" : ""}">
-              <div class="cart-line-info">
-                <strong>${escapeHTML(item.item_name)}</strong>
-                <small>${numberFmt(item.quantity)} × ${money(item.unit_price)}</small>
+          ${items.map(item => {
+            const isUnavail = isOrderItemUnavailable(item);
+            return `
+              <div class="cart-line ${isUnavail ? "item-unavailable" : ""}" style="${isUnavail ? "color:#ff5c5c;text-decoration:line-through;opacity:0.85;" : ""}">
+                <div class="cart-line-info">
+                  <strong>${escapeHTML(item.item_name)}</strong>
+                  <small>${numberFmt(item.quantity)} × ${money(item.unit_price)}</small>
+                </div>
+                <b>${money(item.line_total)}</b>
               </div>
-              <b>${money(item.line_total)}</b>
-            </div>
-          `).join("")}
+            `;
+          }).join("")}
         </div>
 
         <div class="total-line">
@@ -3137,6 +3174,7 @@ $("dashboardContent").addEventListener("click", async event => {
   const verifyPaidButton = event.target.closest("[data-verify-paid]");
   const statusButton = event.target.closest("[data-order-status]");
   const unavailableButton = event.target.closest("[data-unavailable]");
+  const sendApprovalButton = event.target.closest("[data-send-approval]");
   const receiptButton = event.target.closest("[data-receipt]");
   const approvalButton = event.target.closest("[data-approval]");
   const minuteButton = event.target.closest("[data-minute-adjust]");
@@ -3167,14 +3205,22 @@ $("dashboardContent").addEventListener("click", async event => {
         statusButton.dataset.orderStatus,
         statusButton.dataset.status
       );
+      return;
     }
 
     if (unavailableButton) {
       await markUnavailable(unavailableButton.dataset.unavailable);
+      return;
+    }
+
+    if (sendApprovalButton) {
+      await sendOrderForApproval(sendApprovalButton.dataset.sendApproval);
+      return;
     }
 
     if (receiptButton) {
       await showReceipt(receiptButton.dataset.receipt);
+      return;
     }
 
     if (approvalButton) {
@@ -3296,7 +3342,11 @@ async function openApproval(orderId) {
 
   if (error) throw error;
 
-  if (order.approval_status !== "awaiting_customer") {
+  const needsApproval =
+    order.approval_status === "awaiting_customer" ||
+    order.status === "awaiting_customer_approval";
+
+  if (!needsApproval) {
     toast("এই অর্ডারে এখন অনুমতি প্রয়োজন নেই।");
     return;
   }
@@ -3304,11 +3354,11 @@ async function openApproval(orderId) {
   const items = await fetchItems(orderId);
 
   const availableItems = items.filter(
-    item => item.item_status !== "unavailable"
+    item => !isOrderItemUnavailable(item)
   );
 
   const unavailableItems = items.filter(
-    item => item.item_status === "unavailable"
+    item => isOrderItemUnavailable(item)
   );
 
   const availableTotal = availableItems.reduce(
@@ -3324,7 +3374,7 @@ async function openApproval(orderId) {
       ${
         unavailableItems.length
           ? unavailableItems.map(item => `
-              <div class="approval-line unavailable-item">
+              <div class="approval-line unavailable-item" style="color:#ff5c5c;text-decoration:line-through;">
                 <span>${escapeHTML(item.item_name)}</span>
                 <b>স্টক নেই</b>
               </div>
@@ -3662,7 +3712,7 @@ function buildCustomerCopyHTML(order, items) {
     <tr>
       <td>
         ${escapeHTML(item.item_name)}
-        ${item.item_status === "unavailable" ? " (স্টক নেই)" : ""}
+        ${isOrderItemUnavailable(item) ? " (স্টক নেই)" : ""}
       </td>
       <td>${numberFmt(item.quantity)}</td>
       <td>${money(item.unit_price)}</td>
@@ -3747,7 +3797,7 @@ function buildKitchenCopyHTML(order, items) {
     <tr>
       <td>
         ${escapeHTML(item.item_name)}
-        ${item.item_status === "unavailable" ? " (স্টক নেই)" : ""}
+        ${isOrderItemUnavailable(item) ? " (স্টক নেই)" : ""}
       </td>
       <td style="text-align:right;">${numberFmt(item.quantity)}</td>
     </tr>
@@ -4337,6 +4387,7 @@ async function finalizeOfflineSale(paymentMethodChoice) {
       quantity: item.qty,
       unit_price: item.unitPrice,
       line_total: item.subtotal,
+      status: "available",
       item_status: "active"
     }));
 
@@ -4685,7 +4736,8 @@ function subscribeLive() {
         const prev = previousOrderSnapshot[order.id] || {};
         previousOrderSnapshot[order.id] = {
           status: order.status,
-          payment_status: order.payment_status
+          payment_status: order.payment_status,
+          approval_status: order.approval_status
         };
 
         if (profile.role === "admin" && order.sale_type !== "offline") {
@@ -4732,7 +4784,10 @@ function subscribeLive() {
             }
           }
 
-          if (order.approval_status === "awaiting_customer") {
+          if (
+            (order.approval_status === "awaiting_customer" && prev.approval_status !== "awaiting_customer") ||
+            (order.status === "awaiting_customer_approval" && prev.status !== "awaiting_customer_approval")
+          ) {
             playCustomerNotifySound("info");
             toast("আপনার অর্ডারে পরিবর্তন হয়েছে। ড্যাশবোর্ড দেখুন।");
           }
