@@ -2617,7 +2617,7 @@ async function renderCustomer() {
         ${items.map(item => {
           const isUnavail = isOrderItemUnavailable(item);
           return `
-            <div class="cart-line ${isUnavail ? "item-unavailable" : ""}" style="${isUnavail ? "background:rgba(217,72,72,0.16);border-color:rgba(255,92,92,0.7);color:#ff6b6b;text-decoration:line-through;opacity:0.9;" : ""}">
+            <div class="cart-line ${isUnavail ? "item-unavailable" : ""}" style="${isUnavail ? "color:#ff5c5c;text-decoration:line-through;opacity:0.85;" : ""}">
               <div class="cart-line-info">
                 <strong>${escapeHTML(item.item_name)}</strong>
                 <small>
@@ -2676,7 +2676,7 @@ async function renderCustomer() {
 }
 
 // ------------------------------------------------------
-// ADMIN DASHBOARD (CHECKBOX BATCH OUT-OF-STOCK)
+// ADMIN DASHBOARD
 // ------------------------------------------------------
 
 async function renderAdmin() {
@@ -2723,8 +2723,7 @@ async function renderAdmin() {
         order.payment_method === "online_qr" &&
         order.payment_status !== "paid";
 
-      const isPendingOrder = order.status === "pending";
-      const hasAvailableItem = items.some(item => !isOrderItemUnavailable(item));
+      const hasUnavailableItem = items.some(isOrderItemUnavailable);
       const isAlreadyAwaitingCustomer =
         order.approval_status === "awaiting_customer" ||
         order.status === "awaiting_customer_approval";
@@ -2755,31 +2754,29 @@ async function renderAdmin() {
           <div>
             ${items.map(item => {
               const isUnavail = isOrderItemUnavailable(item);
-              const showCheckbox = isPendingOrder && !isUnavail && !isAlreadyAwaitingCustomer;
               return `
-                <div class="cart-line ${isUnavail ? "item-unavailable" : ""}" style="${isUnavail ? "background:rgba(217,72,72,0.16);border-color:rgba(255,92,92,0.7);color:#ff6b6b;text-decoration:line-through;opacity:0.9;" : ""}">
-                  <div class="oos-select-row">
-                    ${
-                      showCheckbox
-                        ? `<input
-                             type="checkbox"
-                             class="oos-checkbox"
-                             data-oos-order="${escapeHTML(order.id)}"
-                             value="${escapeHTML(item.id)}"
-                             aria-label="স্টকে নেই সিলেক্ট করুন"
-                           >`
-                        : ""
-                    }
-                    <div class="cart-line-info">
-                      <strong>${escapeHTML(item.item_name)}</strong>
-                      <small>
-                        ${numberFmt(item.quantity)} × ${money(item.unit_price)}
-                        ${isUnavail ? " · স্টকে নেই" : ""}
-                      </small>
-                    </div>
+                <div class="cart-line ${isUnavail ? "item-unavailable" : ""}" style="${isUnavail ? "color:#ff5c5c;text-decoration:line-through;opacity:0.85;" : ""}">
+                  <div class="cart-line-info">
+                    <strong>${escapeHTML(item.item_name)}</strong>
+                    <small>
+                      ${numberFmt(item.quantity)} × ${money(item.unit_price)}
+                      ${isUnavail ? " · স্টকে নেই" : ""}
+                    </small>
                   </div>
 
-                  <b>${money(item.line_total)}</b>
+                  <div>
+                    <b>${money(item.line_total)}</b>
+
+                    ${
+                      order.status === "pending" && !isUnavail
+                        ? `<button
+                             class="outline"
+                             type="button"
+                             data-unavailable="${escapeHTML(item.id)}"
+                           >স্টক নেই</button>`
+                        : ""
+                    }
+                  </div>
                 </div>
               `;
             }).join("")}
@@ -2791,14 +2788,14 @@ async function renderAdmin() {
           </div>
 
           ${
-            isPendingOrder && hasAvailableItem && !isAlreadyAwaitingCustomer
+            hasUnavailableItem && !isAlreadyAwaitingCustomer
               ? `<button
-                   class="danger-btn wide"
+                   class="gold-btn wide"
                    type="button"
-                   data-submit-oos-batch="${escapeHTML(order.id)}"
+                   data-send-approval="${escapeHTML(order.id)}"
                  >
-                   <i class="fa-solid fa-ban"></i>
-                   স্টকে নেই — কাস্টমারকে পাঠান
+                   <i class="fa-solid fa-paper-plane"></i>
+                   কাস্টমারের অনুমতির জন্য পাঠান
                  </button>`
               : ""
           }
@@ -2993,7 +2990,7 @@ async function renderAdmin() {
           ${items.map(item => {
             const isUnavail = isOrderItemUnavailable(item);
             return `
-              <div class="cart-line ${isUnavail ? "item-unavailable" : ""}" style="${isUnavail ? "background:rgba(217,72,72,0.16);border-color:rgba(255,92,92,0.7);color:#ff6b6b;text-decoration:line-through;opacity:0.9;" : ""}">
+              <div class="cart-line ${isUnavail ? "item-unavailable" : ""}" style="${isUnavail ? "color:#ff5c5c;text-decoration:line-through;opacity:0.85;" : ""}">
                 <div class="cart-line-info">
                   <strong>${escapeHTML(item.item_name)}</strong>
                   <small>${numberFmt(item.quantity)} × ${money(item.unit_price)}</small>
@@ -3176,7 +3173,8 @@ async function renderAdmin() {
 $("dashboardContent").addEventListener("click", async event => {
   const verifyPaidButton = event.target.closest("[data-verify-paid]");
   const statusButton = event.target.closest("[data-order-status]");
-  const submitBatchButton = event.target.closest("[data-submit-oos-batch]");
+  const unavailableButton = event.target.closest("[data-unavailable]");
+  const sendApprovalButton = event.target.closest("[data-send-approval]");
   const receiptButton = event.target.closest("[data-receipt]");
   const approvalButton = event.target.closest("[data-approval]");
   const minuteButton = event.target.closest("[data-minute-adjust]");
@@ -3210,11 +3208,13 @@ $("dashboardContent").addEventListener("click", async event => {
       return;
     }
 
-    if (submitBatchButton) {
-      await submitSelectedItemsUnavailable(
-        submitBatchButton.dataset.submitOosBatch,
-        submitBatchButton
-      );
+    if (unavailableButton) {
+      await markUnavailable(unavailableButton.dataset.unavailable);
+      return;
+    }
+
+    if (sendApprovalButton) {
+      await sendOrderForApproval(sendApprovalButton.dataset.sendApproval);
       return;
     }
 
@@ -3232,41 +3232,8 @@ $("dashboardContent").addEventListener("click", async event => {
 });
 
 // ------------------------------------------------------
-// BATCH OUT-OF-STOCK & ORDER STATUS
+// ADMIN PAYMENT VERIFICATION & ORDER STATUS
 // ------------------------------------------------------
-
-async function submitSelectedItemsUnavailable(orderId, buttonEl) {
-  if (!ensureAdmin()) return;
-
-  const checkedBoxes = Array.from(
-    document.querySelectorAll(`.oos-checkbox[data-oos-order="${orderId}"]:checked`)
-  );
-
-  const itemIds = checkedBoxes.map(box => box.value).filter(Boolean);
-
-  if (!itemIds.length) {
-    toast("আগে যে খাবারগুলো স্টকে নেই সেগুলোর বক্সে টিক দিন।");
-    return;
-  }
-
-  setLoading(buttonEl, true, "পাঠানো হচ্ছে...");
-
-  try {
-    const { error } = await db.rpc("admin_mark_items_unavailable_batch", {
-      p_order_id: orderId,
-      p_item_ids: itemIds
-    });
-
-    if (error) throw error;
-
-    toast("সিলেক্ট করা খাবারগুলো স্টকে নেই মার্ক করে কাস্টমারের কাছে পাঠানো হয়েছে!");
-    await renderDashboard();
-  } catch (err) {
-    showError(err);
-  } finally {
-    setLoading(buttonEl, false);
-  }
-}
 
 async function adminVerifyPaymentPaid(orderId) {
   if (!ensureAdmin()) return;
@@ -3327,6 +3294,36 @@ async function adminStatus(orderId, status) {
 
   await refreshActiveOnlineOrderDot();
   await renderDashboard();
+}
+
+async function markUnavailable(itemId) {
+  if (!ensureAdmin()) return;
+  try {
+    const { error } = await db.rpc("admin_mark_item_unavailable", {
+      p_item_id: itemId
+    });
+    if (error) throw error;
+
+    toast("আইটেম স্টকে নেই মার্ক করা হয়েছে! আরও আইটেম থাকলে মার্ক করে 'কাস্টমারের অনুমতির জন্য পাঠান' চাপুন।");
+    await renderDashboard();
+  } catch (err) {
+    showError(err);
+  }
+}
+
+async function sendOrderForApproval(orderId) {
+  if (!ensureAdmin()) return;
+  try {
+    const { error } = await db.rpc("admin_send_order_for_approval", {
+      p_order_id: orderId
+    });
+    if (error) throw error;
+
+    toast("পরিবর্তিত তালিকা কাস্টমারের অনুমতির জন্য পাঠানো হয়েছে।");
+    await renderDashboard();
+  } catch (err) {
+    showError(err);
+  }
 }
 
 // ------------------------------------------------------
@@ -3626,9 +3623,8 @@ function renderPrinterModalContent() {
 function buildSingleCopyThermalPayload(order, items, copyType) {
   const receiptNo = String(order.id || "").slice(0, 8).toUpperCase();
   const formattedDateTime = dateTime(order.created_at);
-  const availableItems = (items || []).filter(item => !isOrderItemUnavailable(item));
 
-  const normalizedItems = availableItems.map(item => ({
+  const normalizedItems = (items || []).map(item => ({
     name: String(item.item_name || item.name || ""),
     quantity: Number(item.quantity || 1),
     unitPrice: Number(item.unit_price ?? item.price ?? 0),
@@ -3683,7 +3679,7 @@ function buildSingleCopyThermalPayload(order, items, copyType) {
 }
 
 // ------------------------------------------------------
-// RECEIPT & 2 SEPARATE PRINT BUTTONS (ONLY AVAILABLE ITEMS)
+// RECEIPT & 2 SEPARATE PRINT BUTTONS (KITCHEN COPY vs CUSTOMER COPY)
 // ------------------------------------------------------
 
 async function getOrderForReceipt(orderId) {
@@ -3712,22 +3708,17 @@ function buildCustomerCopyHTML(order, items) {
     order.payment_method === "online_qr" &&
     order.payment_status !== "paid";
 
-  const availableItems = (items || []).filter(item => !isOrderItemUnavailable(item));
-
-  const rows = availableItems.length
-    ? availableItems.map(item => `
-        <tr>
-          <td>${escapeHTML(item.item_name)}</td>
-          <td>${numberFmt(item.quantity)}</td>
-          <td>${money(item.unit_price)}</td>
-          <td>${money(item.line_total)}</td>
-        </tr>
-      `).join("")
-    : `
-        <tr>
-          <td colspan="4" style="text-align:center;">কোনো এভেলেবেল আইটেম নেই</td>
-        </tr>
-      `;
+  const rows = items.map(item => `
+    <tr>
+      <td>
+        ${escapeHTML(item.item_name)}
+        ${isOrderItemUnavailable(item) ? " (স্টক নেই)" : ""}
+      </td>
+      <td>${numberFmt(item.quantity)}</td>
+      <td>${money(item.unit_price)}</td>
+      <td>${money(item.line_total)}</td>
+    </tr>
+  `).join("");
 
   return `
     <div class="receipt-paper customer-copy-block" id="customerCopyPaper">
@@ -3802,20 +3793,15 @@ function buildCustomerCopyHTML(order, items) {
 }
 
 function buildKitchenCopyHTML(order, items) {
-  const availableItems = (items || []).filter(item => !isOrderItemUnavailable(item));
-
-  const kitchenRows = availableItems.length
-    ? availableItems.map(item => `
-        <tr>
-          <td>${escapeHTML(item.item_name)}</td>
-          <td style="text-align:right;">${numberFmt(item.quantity)}</td>
-        </tr>
-      `).join("")
-    : `
-        <tr>
-          <td colspan="2" style="text-align:center;">কোনো এভেলেবেল আইটেম নেই</td>
-        </tr>
-      `;
+  const kitchenRows = items.map(item => `
+    <tr>
+      <td>
+        ${escapeHTML(item.item_name)}
+        ${isOrderItemUnavailable(item) ? " (স্টক নেই)" : ""}
+      </td>
+      <td style="text-align:right;">${numberFmt(item.quantity)}</td>
+    </tr>
+  `).join("");
 
   return `
     <div class="receipt-paper kitchen-copy-block" id="kitchenCopyPaper">
