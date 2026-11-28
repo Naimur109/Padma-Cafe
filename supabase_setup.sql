@@ -14,10 +14,12 @@ drop function if exists public.admin_create_offline_sale(jsonb);
 drop function if exists public.admin_create_offline_sale(jsonb, text);
 drop function if exists public.admin_update_menu_item(text, numeric, numeric);
 drop function if exists public.admin_update_menu_item(text, numeric, numeric, numeric);
+drop function if exists public.admin_update_menu_item(text, numeric, numeric, numeric, boolean);
+drop function if exists public.admin_toggle_item_stock(text, boolean);
 
 -- ---------------------------------------------------------
 -- 1. ADD NEW ORDER & PROFILE COLUMNS, STORE SETTINGS,
---    DAILY EXPENSES & LIVE MENU ITEMS WITH DISCOUNT & TIMER
+--    DAILY EXPENSES & LIVE MENU ITEMS WITH DISCOUNT, TIMER & STOCK
 -- ---------------------------------------------------------
 
 alter table public.orders
@@ -85,43 +87,45 @@ create table if not exists public.menu_items (
   price numeric(12,2) not null check (price >= 0),
   discount_percent numeric(5,2) not null default 0 check (discount_percent >= 0 and discount_percent <= 95),
   offer_ends_at timestamptz null,
+  is_out_of_stock boolean not null default false,
   sort_order integer not null default 0,
   updated_at timestamptz not null default now()
 );
 
 alter table public.menu_items
-  add column if not exists offer_ends_at timestamptz null;
+  add column if not exists offer_ends_at timestamptz null,
+  add column if not exists is_out_of_stock boolean not null default false;
 
-insert into public.menu_items (id, name, category, price, discount_percent, offer_ends_at, sort_order)
+insert into public.menu_items (id, name, category, price, discount_percent, offer_ends_at, is_out_of_stock, sort_order)
 values
-  ('hot_coffee', 'হট কফি', 'পদ্মা স্পেশাল', 50, 0, null, 1),
-  ('malai_cha', 'মালাই চা', 'পদ্মা স্পেশাল', 40, 0, null, 2),
-  ('dudh_cha', 'দুধ চা', 'পদ্মা স্পেশাল', 30, 0, null, 3),
-  ('pora_roti_10', 'পোড়া রুটি', 'পদ্মা স্পেশাল', 10, 0, null, 4),
-  ('pora_roti_15', 'পোড়া রুটি', 'পদ্মা স্পেশাল', 15, 0, null, 5),
-  ('malai_cha_roti', 'মালাই চা + পোড়া রুটি', 'পদ্মা স্পেশাল', 50, 0, null, 6),
-  ('chotpoti', 'চটপটি', 'পদ্মা স্পেশাল', 40, 0, null, 7),
-  ('chotpoti_egg', 'চটপটি (ডিম)', 'পদ্মা স্পেশাল', 60, 0, null, 8),
-  ('fuchka', 'ফুচকা', 'পদ্মা স্পেশাল', 50, 0, null, 9),
-  ('doi_fuchka', 'দই ফুচকা', 'পদ্মা স্পেশাল', 90, 0, null, 10),
-  ('doi_chira', 'দই চিড়া', 'পদ্মা স্পেশাল', 80, 0, null, 11),
-  ('chicken_tikka_burger', 'চিকেন টিক্কা বার্গার', 'বার্গার', 80, 0, null, 12),
-  ('beef_burger', 'বিফ বার্গার', 'বার্গার', 130, 0, null, 13),
-  ('kolija_singara', 'কলিজা সিঙ্গারা', 'স্টাটার', 25, 0, null, 14),
-  ('french_fries', 'ফ্রেন্স ফ্রাই', 'স্টাটার', 50, 0, null, 15),
-  ('chicken_spring_roll', 'চিকেন স্প্রিং রোল', 'স্টাটার', 80, 0, null, 16),
-  ('chicken_momos', 'চিকেন মমস', 'স্টাটার', 100, 0, null, 17),
-  ('chicken_fry_3pcs', 'চিকেন ফ্রাই (৩ পিস)', 'স্টাটার', 120, 0, null, 18),
-  ('cold_coffee', 'কোল্ড কফি', 'শেক', 80, 0, null, 19),
-  ('chocolate_shake', 'চকলেট শেক', 'শেক', 90, 0, null, 20),
-  ('vanilla_shake', 'ভ্যানিলা শেক', 'শেক', 99, 0, null, 21),
-  ('oreo_shake', 'অরিও শেক', 'শেক', 110, 0, null, 22),
-  ('kitkat_shake', 'কিটক্যাট শেক', 'শেক', 110, 0, null, 23),
-  ('butterscotch_shake', 'বাটারস্কচ শেক (Padma Special)', 'শেক', 110, 0, null, 24),
-  ('water', 'পানি', 'সফট ড্রিঙ্কস', 20, 0, null, 25),
-  ('mojo', 'মজো', 'সফট ড্রিঙ্কস', 20, 0, null, 26),
-  ('combo_hash_khichuri_regular', 'হাঁস+খিচুড়ি (রেগুলার)', 'কম্বো প্যাকেজ', 230, 0, null, 27),
-  ('combo_hash_khichuri_special', 'হাঁস+খিচুড়ি (স্পেশাল)', 'কম্বো প্যাকেজ', 270, 0, null, 28)
+  ('hot_coffee', 'হট কফি', 'পদ্মা স্পেশাল', 50, 0, null, false, 1),
+  ('malai_cha', 'মালাই চা', 'পদ্মা স্পেশাল', 40, 0, null, false, 2),
+  ('dudh_cha', 'দুধ চা', 'পদ্মা স্পেশাল', 30, 0, null, false, 3),
+  ('pora_roti_10', 'পোড়া রুটি', 'পদ্মা স্পেশাল', 10, 0, null, false, 4),
+  ('pora_roti_15', 'পোড়া রুটি', 'পদ্মা স্পেশাল', 15, 0, null, false, 5),
+  ('malai_cha_roti', 'মালাই চা + পোড়া রুটি', 'পদ্মা স্পেশাল', 50, 0, null, false, 6),
+  ('chotpoti', 'চটপটি', 'পদ্মা স্পেশাল', 40, 0, null, false, 7),
+  ('chotpoti_egg', 'চটপটি (ডিম)', 'পদ্মা স্পেশাল', 60, 0, null, false, 8),
+  ('fuchka', 'ফুচকা', 'পদ্মা স্পেশাল', 50, 0, null, false, 9),
+  ('doi_fuchka', 'দই ফুচকা', 'পদ্মা স্পেশাল', 90, 0, null, false, 10),
+  ('doi_chira', 'দই চিড়া', 'পদ্মা স্পেশাল', 80, 0, null, false, 11),
+  ('chicken_tikka_burger', 'চিকেন টিক্কা বার্গার', 'বার্গার', 80, 0, null, false, 12),
+  ('beef_burger', 'বিফ বার্গার', 'বার্গার', 130, 0, null, false, 13),
+  ('kolija_singara', 'কলিজা সিঙ্গারা', 'স্টাটার', 25, 0, null, false, 14),
+  ('french_fries', 'ফ্রেন্স ফ্রাই', 'স্টাটার', 50, 0, null, false, 15),
+  ('chicken_spring_roll', 'চিকেন স্প্রিং রোল', 'স্টাটার', 80, 0, null, false, 16),
+  ('chicken_momos', 'চিকেন মমস', 'স্টাটার', 100, 0, null, false, 17),
+  ('chicken_fry_3pcs', 'চিকেন ফ্রাই (৩ পিস)', 'স্টাটার', 120, 0, null, false, 18),
+  ('cold_coffee', 'কোল্ড কফি', 'শেক', 80, 0, null, false, 19),
+  ('chocolate_shake', 'চকলেট শেক', 'শেক', 90, 0, null, false, 20),
+  ('vanilla_shake', 'ভ্যানিলা শেক', 'শেক', 99, 0, null, false, 21),
+  ('oreo_shake', 'অরিও শেক', 'শেক', 110, 0, null, false, 22),
+  ('kitkat_shake', 'কিটক্যাট শেক', 'শেক', 110, 0, null, false, 23),
+  ('butterscotch_shake', 'বাটারস্কচ শেক (Padma Special)', 'শেক', 110, 0, null, false, 24),
+  ('water', 'পানি', 'সফট ড্রিঙ্কস', 20, 0, null, false, 25),
+  ('mojo', 'মজো', 'সফট ড্রিঙ্কস', 20, 0, null, false, 26),
+  ('combo_hash_khichuri_regular', 'হাঁস+খিচুড়ি (রেগুলার)', 'কম্বো প্যাকেজ', 230, 0, null, false, 27),
+  ('combo_hash_khichuri_special', 'হাঁস+খিচুড়ি (স্পেশাল)', 'কম্বো প্যাকেজ', 270, 0, null, false, 28)
 on conflict (id) do nothing;
 
 alter table public.menu_items enable row level security;
@@ -200,14 +204,15 @@ alter table public.orders
   check (payment_status in ('unpaid', 'pending_verification', 'paid'));
 
 -- ---------------------------------------------------------
--- 2. ADMIN UPDATE MENU ITEM PRICE, DISCOUNT & OFFER TIMER
+-- 2. ADMIN UPDATE MENU ITEM PRICE, DISCOUNT, OFFER TIMER & STOCK
 -- ---------------------------------------------------------
 
 create or replace function public.admin_update_menu_item(
   p_item_id text,
   p_price numeric,
   p_discount_percent numeric default 0,
-  p_offer_hours numeric default null
+  p_offer_hours numeric default null,
+  p_is_out_of_stock boolean default null
 )
 returns table (
   id text,
@@ -216,6 +221,7 @@ returns table (
   price numeric,
   discount_percent numeric,
   offer_ends_at timestamptz,
+  is_out_of_stock boolean,
   final_price numeric
 )
 language plpgsql
@@ -259,6 +265,7 @@ begin
     price = round(p_price, 2),
     discount_percent = v_disc,
     offer_ends_at = v_offer_end,
+    is_out_of_stock = coalesce(p_is_out_of_stock, public.menu_items.is_out_of_stock),
     updated_at = now()
   where public.menu_items.id = p_item_id;
 
@@ -274,14 +281,43 @@ begin
     m.price,
     m.discount_percent,
     m.offer_ends_at,
+    m.is_out_of_stock,
     v_final as final_price
   from public.menu_items m
   where m.id = p_item_id;
 end;
 $$;
 
+create or replace function public.admin_toggle_item_stock(
+  p_item_id text,
+  p_is_out_of_stock boolean
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'শুধু অ্যাডমিন স্টক স্ট্যাটাস পরিবর্তন করতে পারবেন';
+  end if;
+
+  update public.menu_items
+  set
+    is_out_of_stock = coalesce(p_is_out_of_stock, false),
+    updated_at = now()
+  where id = p_item_id;
+
+  if not found then
+    raise exception 'খাবারটি পাওয়া যায়নি: %', p_item_id;
+  end if;
+
+  return coalesce(p_is_out_of_stock, false);
+end;
+$$;
+
 -- ---------------------------------------------------------
--- 3. CUSTOMER ORDER CREATION (LIVE MENU PRICE + OFFER)
+-- 3. CUSTOMER ORDER CREATION (LIVE MENU PRICE + OFFER + STOCK CHECK)
 -- ---------------------------------------------------------
 
 create or replace function public.place_customer_order(
@@ -308,6 +344,7 @@ declare
   v_base_price numeric(12,2);
   v_disc numeric(5,2);
   v_offer_end timestamptz;
+  v_out_of_stock boolean;
   v_active_disc numeric(5,2);
   v_price numeric(12,2);
 
@@ -410,13 +447,18 @@ begin
       m.name,
       m.price,
       coalesce(m.discount_percent, 0),
-      m.offer_ends_at
-    into v_name, v_base_price, v_disc, v_offer_end
+      m.offer_ends_at,
+      coalesce(m.is_out_of_stock, false)
+    into v_name, v_base_price, v_disc, v_offer_end, v_out_of_stock
     from public.menu_items m
     where m.id = v_item_id;
 
     if v_name is null then
       raise exception 'অজানা খাবার: %', v_item_id;
+    end if;
+
+    if v_out_of_stock then
+      raise exception '% বর্তমানে স্টকে নেই (Out of Stock)', v_name;
     end if;
 
     v_active_disc := case
@@ -631,7 +673,7 @@ end;
 $$;
 
 -- ---------------------------------------------------------
--- 7. OFFLINE SALE (LIVE MENU PRICE + OFFER, PAID)
+-- 7. OFFLINE SALE (LIVE MENU PRICE + OFFER + STOCK CHECK, PAID)
 -- ---------------------------------------------------------
 
 create or replace function public.admin_create_offline_sale(
@@ -653,6 +695,7 @@ declare
   v_base_price numeric(12,2);
   v_disc numeric(5,2);
   v_offer_end timestamptz;
+  v_out_of_stock boolean;
   v_active_disc numeric(5,2);
   v_price numeric(12,2);
   v_pay_method text;
@@ -714,13 +757,18 @@ begin
       m.name,
       m.price,
       coalesce(m.discount_percent, 0),
-      m.offer_ends_at
-    into v_name, v_base_price, v_disc, v_offer_end
+      m.offer_ends_at,
+      coalesce(m.is_out_of_stock, false)
+    into v_name, v_base_price, v_disc, v_offer_end, v_out_of_stock
     from public.menu_items m
     where m.id = v_item_id;
 
     if v_name is null then
       raise exception 'অজানা খাবার: %', v_item_id;
+    end if;
+
+    if v_out_of_stock then
+      raise exception '% বর্তমানে স্টকে নেই (Out of Stock)', v_name;
     end if;
 
     v_active_disc := case
@@ -765,7 +813,11 @@ $$;
 -- ---------------------------------------------------------
 
 grant execute on function public.admin_update_menu_item(
-  text, numeric, numeric, numeric
+  text, numeric, numeric, numeric, boolean
+) to authenticated;
+
+grant execute on function public.admin_toggle_item_stock(
+  text, boolean
 ) to authenticated;
 
 grant execute on function public.place_customer_order(
