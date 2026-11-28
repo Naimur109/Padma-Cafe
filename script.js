@@ -405,28 +405,45 @@ function isItemOutOfStock(itemId) {
   return outOfStockIds.has(String(itemId));
 }
 
-function toggleItemOutOfStock(itemId) {
+async function toggleItemOutOfStock(itemId) {
+  if (!ensureAdmin()) return;
   const idStr = String(itemId);
   const target = MENU.find(m => m.id === idStr);
-  if (outOfStockIds.has(idStr)) {
-    outOfStockIds.delete(idStr);
-    saveOutOfStockToStorage();
-    delete cart[idStr];
-    delete offlineCart[idStr];
-    toast(`${target ? itemNameText(target) : idStr} ${currentLang === "en" ? "marked back in stock." : "আবার স্টকে যুক্ত হয়েছে।"}`);
-  } else {
+  const nextOut = !outOfStockIds.has(idStr);
+
+  if (nextOut) {
     outOfStockIds.add(idStr);
-    saveOutOfStockToStorage();
-    delete cart[idStr];
-    delete offlineCart[idStr];
-    toast(`${target ? itemNameText(target) : idStr} ${currentLang === "en" ? "marked Out of Stock!" : "আউট অফ স্টক (স্টকে নেই) মার্ক করা হয়েছে!"}`);
+  } else {
+    outOfStockIds.delete(idStr);
   }
+  saveOutOfStockToStorage();
+  delete cart[idStr];
+  delete offlineCart[idStr];
   renderMenu();
   renderCart();
   if ($("offlineSaleModal")?.classList.contains("show")) {
     renderOfflineMenu();
     renderOfflineCart();
   }
+
+  try {
+    const { error } = await db
+      .from("menu_items")
+      .update({
+        is_out_of_stock: nextOut,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", idStr);
+    if (error) throw error;
+  } catch (err) {
+    showError(err);
+  }
+
+  toast(
+    nextOut
+      ? `${target ? itemNameText(target) : idStr} ${currentLang === "en" ? "marked Out of Stock!" : "আউট অফ স্টক (স্টকে নেই) মার্ক করা হয়েছে!"}`
+      : `${target ? itemNameText(target) : idStr} ${currentLang === "en" ? "marked back in stock." : "আবার স্টকে যুক্ত হয়েছে।"}`
+  );
 }
 
 loadOutOfStockFromStorage();
@@ -531,14 +548,21 @@ async function fetchLiveMenuItems() {
   try {
     const { data, error } = await db
       .from("menu_items")
-      .select("id, name, category, price, discount_percent, offer_ends_at, sort_order")
+      .select("id, name, category, price, discount_percent, offer_ends_at, is_out_of_stock, sort_order")
       .order("sort_order", { ascending: true });
 
     if (!error && Array.isArray(data) && data.length) {
       const dbMap = new Map(data.map(row => [row.id, row]));
+      const nextOutOfStock = new Set();
+
       MENU = DEFAULT_MENU.map(base => {
         const row = dbMap.get(base.id);
         if (!row) return { ...base };
+        if (row.is_out_of_stock === true) {
+          nextOutOfStock.add(String(base.id));
+          delete cart[String(base.id)];
+          delete offlineCart[String(base.id)];
+        }
         return {
           ...base,
           name: row.name || base.name,
@@ -548,6 +572,10 @@ async function fetchLiveMenuItems() {
           offer_ends_at: row.offer_ends_at || null
         };
       });
+
+      outOfStockIds = nextOutOfStock;
+      saveOutOfStockToStorage();
+
       renderMenu();
       if ($("offlineSaleModal")?.classList.contains("show")) {
         renderOfflineMenu();
