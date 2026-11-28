@@ -1244,6 +1244,22 @@ textarea:focus {
   border-radius: var(--radius-sm);
 }
 
+.cart-line.item-unavailable {
+  border-color: rgba(255, 59, 48, 0.55) !important;
+  background: rgba(217, 72, 72, 0.14) !important;
+}
+
+.cart-line.item-unavailable .cart-line-info,
+.cart-line.item-unavailable .cart-line-info strong,
+.cart-line.item-unavailable .cart-line-info small,
+.cart-line.item-unavailable > b,
+.cart-line.item-unavailable > div > b {
+  color: #ff5252 !important;
+  text-decoration: line-through !important;
+  text-decoration-thickness: 2px !important;
+  text-decoration-color: #ff3b30 !important;
+}
+
 .cart-line-info {
   display: flex;
   flex-direction: column;
